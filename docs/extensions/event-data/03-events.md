@@ -94,6 +94,31 @@ The picked events are forgotten when you change page or apply filters: delete on
 
 ---
 
+## Editing and adding events
+
+When a list's events are your own private events, on a private master data record, you can change them and add new ones. Each row of the Events tab starts with two icons, and the tab has a **New event** button. They are not shown for common or public events, or when the platform says you may only read the list's events.
+
+| Control | What it does |
+|-|-|
+| The pencil on a row | Opens that event in a form. Saving makes a new version of the event; the earlier versions are kept. |
+| The copy icon on a row | Opens a new event with the values of that one, with the id ending in `_copy`. |
+| **New event** | Opens an empty event in the shape of the list. |
+
+The form follows the shape of the events already in the list:
+
+- **Event id**: fixed when you edit an event. For a new event it follows the event time until you type your own. When the list already has an event with that id, Event Data asks before replacing it.
+- **Event time**, and **Start** and **End** when the list's events have them. Leave Start or End empty to use the event time.
+- **Timezone**: the times on the form are read in this timezone. A new event takes the timezone, event type and `_dsid` of the newest event shown.
+- **Fields**: each field of the list, with the kind of value it holds: number, date, true / false, JSON or text. A field left empty is left out of the event. Use the cross to leave a field out, or **Add field** to give the event a new one.
+
+A new event starts at the current time, or today at midnight when the list's events are all at midnight. Values that do not fit the field, such as text in a number field, are marked and the event is not saved until they are fixed.
+
+:::note
+Saving replaces the event as a whole, so the checks and messages in its status are worked out again by the platform. Event curves, event timeseries and event options built from the list use the saved values the next time they are built.
+:::
+
+---
+
 ## Charting events
 
 The **Chart** tab draws one number field of the events over time.

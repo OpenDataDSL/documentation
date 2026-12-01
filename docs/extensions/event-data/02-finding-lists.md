@@ -18,7 +18,7 @@ Open **Event Data** from the **Information** menu. The **Find event lists** card
 
 | Where | Lists shown |
 |-|-|
-| **Private** | Every event list on your private master data, whatever source its events are in. A private list can hold your own events, or point at common or public events. |
+| **Private** | The event lists on your private master data whose events are your own, kept in private. A private list that points at common or public events is shown under **Common** or **Public** by its events, and on its record's Master Data tab. |
 | **Common** | The lists, on your private or public master data, whose events are in common: the licensed data loaded by OpenDataDSL, such as ICE and EEX. |
 | **Public** | Every event list on public master data (ids that start with `#`). |
 
