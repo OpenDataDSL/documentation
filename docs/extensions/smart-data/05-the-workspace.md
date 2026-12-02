@@ -28,7 +28,7 @@ Opening or creating a smart curve or timeseries shows the workspace: its definit
 | **Auto** | Builds the preview again a moment after each change |
 | **Live preview** or **Saved, as the platform builds it** | The preview of what is on the screen, or the saved version as the platform reads it (once saved) |
 | **Change with Fusion AI** | Asks Fusion AI to change it (see [Smart data with Fusion AI](/docs/extensions/smart-data/fusion-ai)) |
-| **More** | Duplicate, revert, download, delete or roll back (see [The More menu](#the-more-menu)) |
+| **More** | Clone, revert, download, delete or roll back (see [The More menu](#the-more-menu)) |
 
 Under the name you see the kind, the id once it is saved, and **Unsaved changes** when there are any.
 
@@ -180,18 +180,18 @@ Enter continues a list, and Tab and Shift+Tab indent a list item.
 The document is kept in the platform's documentation service, separately from the definition: saving it does not make a new version of the smart curve, and changing the definition does not change the document. Update the document when you change what the smart curve does. It is linked from the master data record the smart curve is stored on, so it is found from the record too (see [How documentation is stored](/docs/extensions/smart-data/reference#how-documentation-is-stored)).
 
 :::note
-**Save as...** and **Duplicate** do not copy the documentation. Deleting a smart curve or timeseries completely deletes its documentation too; a roll back keeps it.
+**Save as...** and **Clone** do not copy the documentation. Deleting a smart curve or timeseries completely deletes its documentation too; a roll back keeps it.
 :::
 
 ---
 
 ## The More menu
 
-![The More menu: Duplicate, Download the definition, Download the preview and Delete or roll back](/img/extensions/smart-data/more-menu.png)
+![The More menu: Clone, Download the definition, Download the preview and Delete or roll back](/img/extensions/smart-data/more-menu.png)
 
 | Item | What it does |
 |-|-|
-| **Duplicate** | Opens a copy, not saved, to save under a new id |
+| **Clone** | Opens a copy, not saved, to save under a new id. Unlike **Save as...**, nothing is saved until you choose Save, and it works on one that was never saved |
 | **Revert to the saved version** | Discards your changes (shown when there are any) |
 | **Download the definition (.json)** | The definition as it is stored |
 | **Download the preview (.csv)** | The values of the preview, as shown in the grid |

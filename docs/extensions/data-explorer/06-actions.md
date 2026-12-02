@@ -1,12 +1,12 @@
 ---
-title: Groups and automations
+title: Groups, automations and cloning
 description: Add data and master data to groups, make dynamic groups from filters, and add automations
 slug: /extensions/data-explorer/actions
 sidebar_position: 6
-tags: [extension, data explorer, groups, dynamic groups, automations]
+tags: [extension, data explorer, groups, dynamic groups, automations, clone]
 ---
 
-# Groups and automations
+# Groups, automations and cloning
 
 ---
 
@@ -74,6 +74,19 @@ The card then moves to **In use**. **Configure...** on it changes its settings o
 ![The TTF forward curve's automations: one in use, others ready to use](/img/extensions/data-explorer/automations.png)
 
 The automation runs as you (saving it makes you its owner). For test runs and the run log, use the [Automations](/docs/extensions/automations/overview) screen.
+
+---
+
+## Cloning master data
+
+To start a new master data record from an existing one, open the record and choose **More > Clone**. Type the id of the new record and choose **Clone**.
+
+- The clone is always saved in your **private** master data.
+- For a public record, the suggested id is the same id without the `#`.
+- Only the record's properties (name, tags, its fields and its type) are copied. Its data (curves, timeseries, event lists and the like) is not: the dialog lists what it leaves out.
+- An id that is already a private record is refused, so a clone never changes an existing record.
+
+When the clone is saved, it opens. If its type declares smart data, the platform adds that data to the new record as it does for any new record of the type.
 
 ---
 
