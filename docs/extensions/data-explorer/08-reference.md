@@ -33,12 +33,13 @@ A Home page task or a link can open the Data Explorer ready for a job with view 
 
 | What | Where |
 |-|-|
-| Saved views, saved boards, the board, pinned groups, recent items, table or cards, whether you have seen the tour | Your settings: setting service, name `Data Explorer` (your own; nobody else sees them) |
+| Saved views, saved boards, the board (with how its curves line up), pinned groups, recent items, table or cards, whether you have seen the tour, the analytics area last saved to | Your settings: setting service, name `Data Explorer` (your own; nobody else sees them) |
 | What the finder shows | This browser (local storage) |
 | Starred items | Your own groups, type `favourite`, category `Data Explorer`, named `Favourite data of` or `Favourite master data of` your email, not shared |
 | Groups you make | The group service, type `favourite`, the category you chose |
 | Dynamic groups | `dynamicOptions`: `service` (`data` or `object`), `source`, `filter` (on the data items, as JSON text) and `objectFilter` (on their master data, as JSON text) |
 | Automations | The automation service, owned by you |
+| Compositions saved from the chart board | A property of your analytics area (private master data, type `analytics_area`), as Composer keeps them; full id `AREA:ID` |
 | Documents | The documentation service (private), scope `object`: a record's documents have the record's id as the entity and a name made from the title (`object:NGE.GAS.TTF:how-the-ttf-hub-is-priced`); a data item's document has its record as the entity and its own key as the name (`object:NGE.GAS.TTF:FORWARD`), as the Smart Data extension keeps it. Saving one adds a link to it (`_links`) on the record. Notes on public and common items are kept in private with the item's own ids (`object:#ICE.NDEX.NLB:SETTLE`, a record's `object:#ICE.NDEX.NLB:notes`) |
 
 ---
@@ -59,6 +60,7 @@ A Home page task or a link can open the Data Explorer ready for a job with view 
 | Groups | `GET group/v1`, `GET group/v1/ID` (members), `POST group/v1?_replace=true` |
 | Automations | `GET data/v1/{source}/ID?_function=listAutomations`, `POST automation/v1` |
 | Other extensions | `GET extension/v1/private` (their views and `configuration.data_explorer`), `GET extension/v1/private/EXT/view/VIEW?_properties=...` |
+| Saving the board to a composition | Areas `GET object/v1/private` with `_filter` `{"_type": "analytics_area"}`; whether the id is taken `GET object/v1/private/AREA?_raw=true`; a new area `POST object/v1/private` with `{_id, _type: "analytics_area", name}`; the composition `POST object/v1/private` with `{_id: AREA, _type, ID: {_type: "VarReportConfiguration", reportType: "Composition", template: "#composition-default-template", cacheOptions: {type: "OnDemand", store: "private"}, properties: {composition: {meta, elements, options}}}}` (a merge update of that one property) |
 | A metric timeseries | Its metrics `GET metric/v1?_function=listMetrics&provider=PROVIDER`; saving `POST object/v1/private` with `{_id: RECORD, KEY: {_id: KEY, _type: "VarMetricTimeSeries", provider, metric, ...}}`; recent values `GET data/v1/{source}/ID?_range=last(48)` |
 | GEO Data | `GET object/v1/{source}` with `_filter` `{"geoLocation.coordinates": {"$exists": true}}`, near a point the query parameter `geoLocation=within(sphere([LNG,LAT],RADIANS))` (the radius in km divided by 6378.1); types `_distinct=_type`; placing a record `POST object/v1/private` with `{_id, _type, geoLocation: {type: "Point", coordinates: [LNG, LAT]}}` |
 | Documentation | A record's documents are its `_links` entries with `_service` `documentation`; reading one `GET documentation/v1/{source}/SCOPE:ENTITY:NAME` (a Link or JSON document with `Accept: text/html`); saving `POST documentation/v1/private` with `{_type: "VarDocumentation", documentationType: "Default", scope, entity, name, language: "en", content, tags: ["title:..."]}`; deleting `DELETE documentation/v1/private/OBJECTID` |
