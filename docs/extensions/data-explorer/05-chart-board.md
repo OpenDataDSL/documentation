@@ -46,7 +46,15 @@ When the board has curves, everything is drawn on one date axis by delivery peri
 
 ## Themes, table and CSV
 
-Choose a theme for the chart: **House**, **Midnight** (dark), **Paper** or **Neon**. **Table** shows the values instead of the chart, a row per delivery period or date and a column per series. **CSV** downloads them and **Copy table** copies them, to paste into Excel.
+Choose a theme for the chart: **House**, **Midnight** (dark), **Paper** or **Neon**.
+
+Three buttons choose what the board shows: **Chart**, **Table** (the values, a row per delivery period or date and a column per series) or **Both** (the chart with the table under it). In the table, each column heading is filled with its series' colour on the chart, so you can tell which column is which line; a previous curve, dashed on the chart, has a lighter heading with a dashed edge.
+
+**Name** and **Id** beside them choose the table's column headings: each series' name, or its id (a curve's id with its ondate, a tenor history's id with its tenor). Hover over a heading for the other one. The board remembers both choices.
+
+**CSV** downloads the table and **Copy table** copies it, to paste into Excel, with the same headings.
+
+![The chart and the table, the headings in the series colours](/img/extensions/data-explorer/board-table.png)
 
 ![Spot prices and a front month history on the Midnight theme](/img/extensions/data-explorer/board-midnight.png)
 

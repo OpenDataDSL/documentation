@@ -101,9 +101,9 @@ The **Conversion** card sets what the result is in, and how the inputs are conve
 | **Currency** | The currency of the result. Inputs in another currency are converted to it |
 | **Units** | The units of the result. Inputs in other units are converted to them |
 | **Timezone** | The timezone of the result. Empty: the base's own timezone. `Etc/UTC` for UTC |
-| **Precision** and **Rounding mode** | The number of decimal places the result is rounded to, and how |
-| **Density**, **Time factor**, **Heat rate** | Kept with the result and used when it is later converted to other units, for example in Composer or Excel |
-| **Custom unit** and **Custom unit factor** | A unit of your own with its factor, kept with the result for later conversions |
+| **Precision** and **Rounding mode** | The number of decimal places the result is rounded to, and how (`HALF_UP` when not chosen). The preview is rounded the same way |
+| **Density**, **Time factor**, **Heat rate** | Used to convert the inputs to the currency and units, in place of the inputs' own, and kept with the result for converting it later, for example in Composer or Excel |
+| **Custom unit** and **Custom unit factor** | A unit of your own with its factor, used in the same way |
 
 ---
 

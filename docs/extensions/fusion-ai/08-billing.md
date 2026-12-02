@@ -8,7 +8,7 @@ tags: [extension, fusion-ai, billing, tokens]
 
 # Billing, budgets and limits
 
-Fusion AI is billed by the **tokens** it uses: the text it reads and writes when it answers questions, runs agents and runs playbooks. The **Fusion AI Billing** insight shows what this month costs so far, your monthly bills, and lets you set a budget and a limit.
+Fusion AI is billed by the **tokens** it uses: the text it reads and writes when it answers questions, runs agents and runs playbooks. The **Fusion AI Billing** insight shows what this month costs so far and your monthly bills. You set a monthly budget and limit on the [Settings screen](/docs/extensions/fusion-ai/administration#the-settings-screen).
 
 ---
 
@@ -45,6 +45,8 @@ In a month with 37,899,559 billed tokens and 2 bundles included:
 
 ## The Billing insight
 
+Open it from **AI > Insights** and choose **Billing**.
+
 ![The Fusion AI Billing insight](/img/extensions/fusion-ai/insight-billing.png)
 
 Choose the **Months** to show at the top: this month, last month, the last 3, 6 or 12 months, this year or a custom range. The KPIs show this month's price, the bundles used and chargeable this month, and the price for the months selected.
@@ -76,7 +78,7 @@ One row per month: the billed tokens, bundles used, included and chargeable bund
 
 ## Setting a budget and a limit
 
-The **Budget and limit** form on the Overview tab sets them for your tenant. Both are in bundles **on top of** the bundles included each month:
+Set them in the **Budget and limit** section of **Fusion AI > Settings** (see [The Settings screen](/docs/extensions/fusion-ai/administration#the-settings-screen)). The Billing insight shows them on its Overview tab, but they are no longer changed there. Both are in bundles **on top of** the bundles included each month:
 
 | Setting | What happens when it is reached |
 |-|-|

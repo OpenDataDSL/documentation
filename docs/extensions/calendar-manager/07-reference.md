@@ -125,6 +125,7 @@ This release also fixes three platform bugs in these calendars:
   "name": "TTF expiries",
   "tradingCalendar": "NGE_TRADING",
   "deliveryCalendar": "NGE_TRADING",
+  "intradayStart": "nextday",
   "rules": ["go to the beginning of the current month then go back 2 days using calendar for months"]
 }
 ```
@@ -133,6 +134,7 @@ This release also fixes three platform bugs in these calendars:
 |-|-|
 | `tradingCalendar` | Required. The calendar the expiry rules move on. It must exist. |
 | `deliveryCalendar` | Optional. Defaults to the trading calendar. |
+| `intradayStart` | Optional. Where relative intraday contracts (`H01`, `HH01`, `QH01`) start: `nextday` (the default: the day after the curve date) or `ondate` (the curve date itself, so `QH01` on curve date 2026-11-19 is `2026D1119-QH00`). Stored on the expiry calendar only when `ondate`. It takes precedence over an intraday trading calendar, whose relative codes otherwise start on the curve date from `00`. |
 | `rules` | At least one plain English rule; every rule must follow the grammar |
 
 ### Financial expiry calendar
@@ -162,6 +164,14 @@ Each calendar must exist and be a holiday calendar (a calendar of business days)
 
 :::note
 This release also fixes the start and end of financial tenors (`Financial` in `odsl-calendar`), which are the delivery start and end of financial curve contracts. They were worked out separately from the expiry and could disagree with it: spot ignored the cross and base calendars, month and year ends rolled into the next month instead of back (modified following), and end-end was missed. They now come from the financial expiry calendar, as the expiry always has. Expiries do not change. In a comparison of every tenor from SP to 5Y over two years of curve dates, a few percent of start and end dates change, each to the date of the expiry.
+:::
+
+:::note
+More platform changes to delivery and intraday contracts:
+
+- **The delivery end follows a moved delivery start** (`CurveDate.getEnd` in `odsl-calendar`). When a `delivery starts` rule moves a contract's start and no `delivery ends` rule applies, delivery now lasts one contract period from the start: whole months for month, quarter, season, half year and year contracts, otherwise the period's exact length (days, or minutes for intraday contracts). Before, the end stayed at the end of the contract period whatever the start did, so a quarter hour that started at 06:15 ended at 06:14:59, before its start. Calendars without delivery start rules, and contracts with a delivery ends rule, do not change.
+- **Intraday contracts can start on the curve date** (`ExpiryCalendar.intradayStart`, used by `Hour`, `HalfHour` and `QuarterHour` in `odsl-calendar`, and `ExpiryCalendarAdaptor` in `odsl-core`). New and opt in: calendars without it work as before.
+- **Half hour contracts step correctly** (`HalfHour` in `odsl-calendar`). The next and previous half hour of every half hour but midnight was worked out as `HH01`, so a list of half hours repeated `HH01`, and the half hour before `HH00` was the day before's `HH01` instead of `HH47`.
 :::
 
 ---

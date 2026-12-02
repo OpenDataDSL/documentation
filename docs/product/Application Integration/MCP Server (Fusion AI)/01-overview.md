@@ -43,6 +43,7 @@ The MCP server never sees or stores your password. Every tool call is made under
 
 | I want to... | Go to |
 |---|---|
+| Use OpenDataDSL from Claude, Claude Cowork or Claude Code with nothing to set up | [The OpenDataDSL plugin for Claude](/docs/product/mcp/claude-plugin) |
 | Add the server to Claude Desktop | [Connecting Claude](/docs/product/mcp/connect-claude) |
 | Add the server to Claude Code | [Connecting Claude Code](/docs/product/mcp/connect-claude-code) |
 | Add the server to ChatGPT | [Connecting ChatGPT](/docs/product/mcp/connect-chatgpt) |

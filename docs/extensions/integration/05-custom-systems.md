@@ -138,7 +138,8 @@ What the hooks are given:
 | `ctx.group`, `ctx.groupName`, `ctx.system`, `ctx.report` | The group's id and name, the system's name and the report the run goes into. |
 | `item.dataid` | The id of the curve or timeseries. |
 | `item.name`, `item.kind`, `item.type` | Its name, `curve`, `timeseries` or `options`, and its data type. |
-| `item.data` | The curve for the date (`item.data.contracts`, each with `tenor`, `start` and `value`), the whole timeseries (`item.data.getValues()`, each with `time` and `value`), or the [options](/docs/topics/options/options-data) for the date (`item.data.tenors`, each with `strikes`, each with `strike`, `call` and `put`). |
+| `item.data` | The curve for the date (`item.data.contracts`, each with `tenor`, `start` and `value`; `intContracts(item)` gives only the contracts the group's [tenor rules](/docs/extensions/integration/tenors) keep, and `intTenorId(c)` a contract's id in the group's tenor map), the whole timeseries (`item.data.getValues()`, each with `time` and `value`), or the [options](/docs/topics/options/options-data) for the date (`item.data.tenors`, each with `strikes`, each with `strike`, `call` and `put`; `intOptionTenors(item)` gives only the tenors the tenor rules keep, and `intOptionTenorIds(item)` their ids). |
+| `intItemFunction(ctx, message)` | The group's [ODSL function](/docs/extensions/integration/transform#the-odsl-function) applied to an object: `{value, error}`, error `""` when it worked. `ctx.fn.on` is true when the group has one. |
 | `item.identity` | Its codes, such as `item.identity.northgate_risk`. |
 | `item.dataProperties` | Its data properties, such as `item.dataProperties.location`. |
 | `results` | In `integrationEnd`: one result per item with `dataid`, `state`, `status` and `message`. |

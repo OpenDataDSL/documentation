@@ -48,6 +48,8 @@ Add options after the rule, separated by spaces or `and`.
 
 An expiry rule starts at the first day of the contract's period and moves to the last trading day, one step at a time, with `then` between steps. A delivery rule says when delivery starts or ends.
 
+Without delivery rules, a contract delivers over its own period. With a `delivery starts` rule and no `delivery ends` rule, the end moves with the start: delivery lasts one contract period from the start. A month contract that delivers from the 3rd ends on the 2nd of the next month, a quarter from 15 January ends on 14 April, and an hour from 06:15 ends at 07:14:59. A `delivery ends` rule, when there is one, always decides the end.
+
 ```
 STEP then STEP ... (except if | unless CONDITION then STEP ...) (for TENOR) (before | after yyyy-mm-dd)
 delivery starts | ends on the PLACE then STEP ... (for TENOR)
@@ -107,6 +109,7 @@ There is no `for hours`. Hour, half hour and quarter hour contracts use the rule
 | `go back 1 hours` | Hour contracts: an hour before delivery starts. Also `go back 2 half hours`, `go back 3 quarter hours`. |
 | `go back 1 days using calendar for days` | Day contracts: the business day before |
 | `delivery starts on the 1st of the current month` | Delivery starts on the first of the month |
+| `delivery starts on the 3rd of the current month for months` | Month contracts deliver from the 3rd to the 2nd of the next month (with no delivery ends rule) |
 | `delivery ends on the last trading day of the current month` | Delivery ends on the contract's expiry |
 
 ---

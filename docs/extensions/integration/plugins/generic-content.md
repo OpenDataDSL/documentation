@@ -28,8 +28,8 @@ Each curve, timeseries or options becomes one item message:
   "system": "Message queue",
   "correction": false,
   "values": [
-    {"tenor": "M01", "start": "2026-12-01", "value": 32.15},
-    {"tenor": "M02", "start": "2027-01-01", "value": 33.4}
+    {"tenor": "M01", "absolute": "2026M12", "start": "2026-12-01", "value": 32.15},
+    {"tenor": "M02", "absolute": "2027M01", "start": "2027-01-01", "value": 33.4}
   ]
 }
 ```
@@ -42,7 +42,7 @@ Each curve, timeseries or options becomes one item message:
 | `ondate` | The date the run sends. |
 | `group`, `system` | The group and the system name. A copy of a plug-in sends its own name. |
 | `correction`, `note` | `correction` is `true` when the item is sent again because its data was corrected (see [Corrections](/docs/extensions/integration/corrections)), with `note` saying what changed, such as `value 2026-10-01: 39.1 to 39.7`; otherwise `false` and no `note`. |
-| `values` | A curve: the contracts of the curve for the ondate, each with `tenor`, `start` and `value`. A timeseries: its values, each with `time` (such as `2026-11-01T00:00:00`) and `value`. Options: one entry per option, see [Options and traded options](#options-and-traded-options). |
+| `values` | A curve: the contracts of the curve for the ondate, each with `tenor`, `absolute` (the absolute tenor, such as `2027M01`), `start` and `value`; only the contracts the group's [tenor rules](/docs/extensions/integration/tenors) keep, and with a tenor map `tenor` is the mapped id and `odslTenor` the curve's own (such as `"tenor": "F27", "odslTenor": "M02"`). A timeseries: its values, each with `time` (such as `2026-11-01T00:00:00`) and `value`. Options: one entry per option, see [Options and traded options](#options-and-traded-options). |
 
 Items with no values are skipped and not sent.
 
@@ -68,8 +68,8 @@ Items with no values are skipped and not sent.
   "columns": ["SETTLEMENT_PRICE", "OPTION_VOLATILITY"],
   "traded": false,
   "values": [
-    {"tenor": "2026M12", "start": "2026-12-01", "end": "2026-12-31", "expiry": "2026-12-14", "strike": 85, "callput": "C", "SETTLEMENT_PRICE": 0.91, "OPTION_VOLATILITY": 22.0791},
-    {"tenor": "2026M12", "start": "2026-12-01", "end": "2026-12-31", "expiry": "2026-12-14", "strike": 85, "callput": "P", "SETTLEMENT_PRICE": 1.05}
+    {"tenor": "2026M12", "absolute": "2026M12", "start": "2026-12-01", "end": "2026-12-31", "expiry": "2026-12-14", "strike": 85, "callput": "C", "SETTLEMENT_PRICE": 0.91, "OPTION_VOLATILITY": 22.0791},
+    {"tenor": "2026M12", "absolute": "2026M12", "start": "2026-12-01", "end": "2026-12-31", "expiry": "2026-12-14", "strike": 85, "callput": "P", "SETTLEMENT_PRICE": 1.05}
   ]
 }
 ```
@@ -79,7 +79,7 @@ Items with no values are skipped and not sent.
 | `currency`, `units` | The currency and units of the prices. |
 | `value`, `columns` | The main value column and the columns of the options, in order. |
 | `traded`, `positionDate` | `traded` is `true` for a positions view, with `positionDate`, the date of the position set used. |
-| `values` | One entry per option: `tenor`, the delivery period (`start` and `end`, the last day), `expiry`, `strike`, `callput` (`C` or `P`) and each column it has a value for, such as `SETTLEMENT_PRICE`, `OPTION_VOLATILITY`, `DELTA_FACTOR`, and for traded options `POSITION_VOLUME` and `TRADED_PRICE`. A side the exchange did not publish is left out. |
+| `values` | One entry per option: `tenor`, `absolute` (the absolute tenor), the delivery period (`start` and `end`, the last day), `expiry`, `strike`, `callput` (`C` or `P`) and each column it has a value for, such as `SETTLEMENT_PRICE`, `OPTION_VOLATILITY`, `DELTA_FACTOR`, and for traded options `POSITION_VOLUME` and `TRADED_PRICE`. A side the exchange did not publish is left out. |
 
 In a CSV file and in Power BI, each value of each option is one row: see [CSV files](#csv-files).
 
@@ -112,7 +112,7 @@ With one message per group, the items are reported complete once they are collec
 
 ## CSV files
 
-CSV files have a header line and one row per value:
+CSV files have a header line and one row per value. These are the standard columns; a group can choose its own columns, and their order, on its **Transform** tab (see [CSV columns](#csv-columns)):
 
 ```
 id,code,name,kind,ondate,tenor,start,time,value
@@ -134,15 +134,29 @@ NGE.EUA:OPTIONS,B.EUA,EUA futures options,options,2026-11-03,2026M12,2026-12-01,
 
 Files without options keep the nine columns. Power BI rows of options have `expiry`, `strike`, `callput` and `column` too.
 
+### CSV columns
+
+A group of a file plug-in with the file format set to CSV can choose the columns of its files on its **Transform** tab, saved in its settings as `columns`. Besides the standard ones, a file can have `absolute` (the absolute tenor, such as `2027M01`) and `odslTenor` (the curve's own tenor when a [tenor map](/docs/extensions/integration/tenors) changed `tenor`). Choosing `code,ondate,tenor,absolute,value` makes:
+
+```
+code,ondate,tenor,absolute,value
+B.TTF,2026-11-03,M01,2026M12,32.15
+B.TTF,2026-11-03,M02,2027M01,33.4
+```
+
+The chosen columns are the same for every file, with or without options; a column that does not apply to a row is empty. See [Transforming what is sent](/docs/extensions/integration/transform#csv-columns). Power BI rows keep the standard columns.
+
 ---
 
 ## File names
 
-**File name** is a pattern, `{group}_{yyyymmdd}.{ext}` unless you change it. A `/` in it makes folders.
+**File name** is a pattern, `{group}_{yyyymmdd}.{ext}` unless you change it. A `/` in it makes folders. In the names and ids, characters other than letters, digits, `.`, `_` and `-` are replaced by `_`.
 
 | Token | Becomes |
 |-|-|
-| `{system}`, `{group}` | The system and group names, with characters other than letters, digits, `.`, `_` and `-` replaced by `_`. |
+| `{system}` | The system's name. |
+| `{groupName}` | The group's name, such as `Prices to the lake` (`Prices_to_the_lake`). |
+| `{group}`, `{groupId}` | The group's id, such as `6aec291c0fd35ad0977807ab`. |
 | `{ondate}` | The ondate, such as `2026-11-03`. |
 | `{yyyymmdd}`, `{yyyy}`, `{mm}`, `{dd}` | The ondate, or its year, month or day. |
 | `{run}` | When the run started, such as `20261104080500`: a file per run. |
@@ -152,15 +166,21 @@ Files without options keep the nine columns. Power BI rows of options have `expi
 
 ---
 
+## Transforming with an ODSL function
+
+A group sending JSON can send each item message through a function of one of your ODSL scripts first (the group's **Transform** tab). What the function returns is sent instead of the message: as JSON, in the group message's `items`, as the `data` of an Event Grid event, or as the data of the Mustache template below. The Power BI rows and the template's `rows` are made from it when it still has the message's `kind` and `values`, else from the message. See [Transforming what is sent](/docs/extensions/integration/transform), which also shows how to test it on one item.
+
+---
+
 ## Transforming with a Mustache template
 
-When the receiving system needs another layout, such as its own CSV columns, XML or a JSON shape of its own, set a **Transformer** in the group's settings: the name of a mustache script (`#` for a public one). The template is applied to what would have been sent, and its text is sent instead, by the Message queue, Webhook, Azure Blob Storage, Azure Data Lake and Azure Files plug-ins. Set **Content type** to the kind of text it makes, such as `text/csv`: a webhook sends it as the content-type header, and a file gets the matching extension.
+When the receiving system needs another layout, such as its own CSV columns, XML or a JSON shape of its own, set a **Mustache template** on the group's **Transform** tab (the `transformer` setting): the name of a mustache script (`#` for a public one), or the template text. A file plug-in's group then has the file format JSON. The template is applied to what would have been sent, and its text is sent instead, by the Message queue, Webhook, Azure Blob Storage, Azure Data Lake and Azure Files plug-ins. Set **Content type** to the kind of text it makes, such as `text/csv`: a webhook sends it as the content-type header, and a file gets the matching extension.
 
 The template gets the [item message](#an-item-message) (one message or file per data item) or the [group message](#a-group-message), with two additions:
 
 | Field | What it is |
 |-|-|
-| `rows` | One row per value, as in a [CSV file](#csv-files): `id`, `code`, `name`, `kind`, `ondate`, `tenor`, `start`, `time` and `value`, plus `text` (the value as text, such as `241.19` or `100`) and `comma` (true on every row but the last). Rows of options also have `expiry`, `strike`, `callput` and `column`, empty on other rows. |
+| `rows` | One row per value, as in a [CSV file](#csv-files): `id`, `code`, `name`, `kind`, `ondate`, `tenor`, `odslTenor`, `absolute`, `start`, `time` and `value`, plus `text` (the value as text, such as `241.19` or `100`) and `comma` (true on every row but the last). Rows of options also have `expiry`, `strike`, `callput` and `column`, empty on other rows. |
 | `comma` on each of `items` | True on every item but the last, for templates that make JSON. |
 
 A CSV file with the system's own columns:

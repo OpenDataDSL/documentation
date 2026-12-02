@@ -20,6 +20,7 @@ The **Editor** tab has the calendar's details at the top, the **Rules** on the l
 | **Name**, **Description** | How the calendar is shown in lists |
 | **Trading calendar** | Expiry calendars only. The holiday or business calendar the expiry rules move on: *go back 2 days using calendar* counts its business days. Pick one from the list or type its id. |
 | **Delivery calendar** | Expiry calendars only, optional. The calendar the delivery rules move on. Leave it empty to use the trading calendar. |
+| **Intraday contracts start** | Expiry calendars only. Where relative hour, half hour and quarter hour contracts start: **The day after the curve date** (the default, day ahead: on curve date 19 November, `QH01` is 20 November 00:00 to 00:15) or **On the curve date** (`QH01` is 19 November 00:00 to 00:15, `2026D1119-QH00`). See [Hour, half hour and quarter hour contracts](/docs/extensions/calendar-manager/testing#hour-half-hour-and-quarter-hour-contracts). |
 
 The header buttons are **Test**, **Save**, **Save as copy**, **History**, **Delete** and **Close**. Buttons you cannot use for this calendar are hidden.
 
@@ -106,12 +107,16 @@ At Northgate Energy, Priya adds the bank holiday for the coronation: a fixed dat
 | **The rule works out** | The expiry (last trading day), when delivery starts or when delivery ends |
 | **For contracts of** | Every tenor, or one: days, weekends, weeks, months, quarters, seasons, half years, years, balance, all |
 | **Only for contracts starting** | At any time, or before or after a date (`before 2026-01-01`), for when a market changes its rules |
-| **Steps** | From the start of the contract period: **Go to** the beginning, end, nth day, last weekday, last but one weekday or last trading day of the previous, current or next period; **Go back or forward** a number of periods, optionally using the calendar (business days) and without aligning; **Align** to the previous or next business day |
+| **Steps** | From the start of the contract period: **Go to** the beginning, end, nth day, last weekday, last but one weekday or last trading day of the previous, current or next period; **Go back or forward** a number of quarter hours, half hours, hours, days, calendar days, weeks, weekends, months, quarters, seasons, half years or years, optionally using the calendar (business days) and without aligning (not for the hour periods, which move the time); **Align** to the previous or next business day |
 | **Exception** | *except if* or *unless* there is a holiday or a non-business day within some days before or after, the last or first day of a period is a given weekday, or the contract month is a given month; then the steps that apply when it does |
 
 For example, the TTF month contract expires two business days before the first day of the delivery month, counting from the first even when it is a holiday: **Go to** the beginning of the current month, then **Go back** 2 days using calendar without aligning, for months, which writes `go to the beginning of the current month then go back 2 days using calendar without aligning for months`.
 
 ![The expiry rule builder writing the TTF month rule](/img/extensions/calendar-manager/builder-expiry.png)
+
+For hour, half hour and quarter hour contracts, a step can move by quarter hours, half hours or hours. A quarter hour contract that expires 15 minutes before it delivers is **Go back** 1 quarter hours, which writes `go back 1 quarter hour`. These steps move the time, so the builder offers no *using calendar* or *without aligning* for them.
+
+![The expiry rule builder writing go back 1 quarter hour](/img/extensions/calendar-manager/builder-expiry-qh.png)
 
 :::note
 When business days are counted from a date that is not a business day, the platform first moves back (or forward) to the nearest business day and counts from there, unless the step says **without aligning**. See [Rule syntax](/docs/extensions/calendar-manager/rule-syntax#steps).

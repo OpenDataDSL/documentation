@@ -47,29 +47,47 @@ You can mix them: build an extension with the [playbook](/docs/extensions/buildi
 
 ## Installing the plugin
 
-### In Claude and Claude Cowork
+[The OpenDataDSL plugin for Claude](/docs/product/mcp/claude-plugin) covers the plugin in full: what it includes, signing in, getting new versions, and using it alongside or instead of the server on its own. In short:
 
-1. Open Claude (web or desktop) and select **Customize** in the left sidebar.
-2. Open the **Plugins** tab, then **Discover**.
-3. Find **OpenDataDSL** and select **Add**.
+The plugin is published from the public GitHub repository [OpenDataDSL/odsl-claude-plugin](https://github.com/OpenDataDSL/odsl-claude-plugin), which is also a plugin marketplace: add the repository once, then install the plugin from it. The plugin has also been submitted to Anthropic's plugin directory; once it is listed there you will also find **OpenDataDSL** on the **Discover** tab without adding the repository.
 
-Plugins you add are saved to your Claude account, so the plugin is also available in Claude Code when you sign in there with the same account.
+### Claude and Claude Cowork
 
-### In Claude Code
+1. Open Claude (web or desktop) and select **Customize** in the left sidebar. In Cowork, open the **Cowork** tab first.
+2. Open the **Plugins** tab, select **Add**, then **Add marketplace**.
+3. Choose **Add from a repository** and enter `OpenDataDSL/odsl-claude-plugin`.
+4. Open **Discover**, select **OpenDataDSL**, and select **Add**.
 
-Run `/plugin` in a Claude Code session, find **OpenDataDSL** on the **Discover** tab, and install it.
+Plugins you add are saved to your Claude account, so the plugin is also available in Claude Cowork and in Claude Code when you sign in there with the same account. Plugins are available on Claude Pro, Max, Ultra, Team and Enterprise plans.
 
-### For your whole organisation
+### Claude Code
 
-On Claude Team and Enterprise plans, an organisation owner can make the plugin available to everyone, or install it for them, from Organization settings. The plugin's source is the public repository [OpenDataDSL/odsl-claude-plugin](https://github.com/OpenDataDSL/odsl-claude-plugin), which can also be added as a plugin marketplace:
+In a Claude Code session:
 
 ```
 /plugin marketplace add OpenDataDSL/odsl-claude-plugin
 /plugin install opendatadsl@opendatadsl
 ```
 
+Or from your shell:
+
+```
+claude plugin marketplace add OpenDataDSL/odsl-claude-plugin
+claude plugin install opendatadsl@opendatadsl
+```
+
+### Getting new versions
+
+New versions are released to the same repository. In Claude Code, run `claude plugin update opendatadsl@opendatadsl` in your shell to get the latest version, or turn on auto-update for the `opendatadsl` marketplace so new versions arrive by themselves. The repository's [change history](https://github.com/OpenDataDSL/odsl-claude-plugin/commits) shows what changed.
+
+### For your whole organisation
+
+On Claude Team and Enterprise plans an organisation owner can roll the plugin out to everyone: add it to their own account as above, then open it under **Customize > Plugins** and select **Publish to org**, choosing whether it is available to install, installed by default or required. Owners can also upload the plugin as a ZIP file from Organization settings; download it from the repository, and zip the `plugins/opendatadsl` folder.
+
+On Enterprise plans an administrator may limit which marketplaces members can add. If **Add from a repository** is refused, ask your Claude administrator to allow `OpenDataDSL/odsl-claude-plugin`.
+
 :::note
-The Claude apps, Cowork and Claude Code show plugins slightly differently and change their menus from time to time. If a step above does not match what you see, see Anthropic's guide to [using plugins in Claude](https://support.claude.com/en/articles/13837440-use-plugins-in-claude).
+Claude's menus change from time to time. If a step above does not match what you see, see Anthropic's guide to [using plugins in Claude](https://support.claude.com/en/articles/13837440-use-plugins-in-claude).
 :::
 
 ---

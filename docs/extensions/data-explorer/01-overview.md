@@ -38,6 +38,7 @@ Throughout these pages we follow Northgate Energy, a fictional gas and power tra
 | GEO Data | Master data records with a location (`geoLocation`) on a map: wind and solar farms, gas storage, weather stations |
 | Tabs from other extensions | Other extensions add their own tabs and actions, such as Edit, Smart Data, Event Data and Validation |
 | Documentation | What an item is, where it comes from and who to ask, written in markdown with a live preview and kept in the platform's documentation service, with notes of your own on public data |
+| Feedback | Tell the OpenDataDSL team what you like, or what is wrong or missing, from the **Feedback** button |
 | Insights | The platform's insight reports for an item (audit, usage, rights, seasonality, the history of a curve's ondates ...), run in place |
 
 ---

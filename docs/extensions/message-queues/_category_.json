@@ -1,0 +1,7 @@
+{
+  "label": "Message Queues",
+  "link": {
+    "type": "generated-index",
+    "description": "Manage your message queues: create them, see what is waiting on them, read, delete and move their messages and dead letters, and check what the platform sent with the queue log and statistics."
+  }
+}

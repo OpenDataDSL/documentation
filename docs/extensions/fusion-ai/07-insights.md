@@ -8,7 +8,7 @@ tags: [extension, fusion-ai, insights, monitoring]
 
 # Insights
 
-The Fusion AI extension installs five insights, listed with your other insights. This page covers four of them; the fifth, **Fusion AI Billing**, has its own page: [Billing, budgets and limits](/docs/extensions/fusion-ai/billing).
+The Fusion AI extension installs five insights. Open them from **AI > Insights**: choose one from the cards at the top, and it is shown below. They are also listed with your other insights. This page covers four of them; the fifth, **Fusion AI Billing**, has its own page: [Billing, budgets and limits](/docs/extensions/fusion-ai/billing).
 
 | Insight | Use it to |
 |-|-|

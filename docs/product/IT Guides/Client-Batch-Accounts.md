@@ -49,7 +49,7 @@ You need:
 * An Azure subscription where you can create resources
 * A **Global Administrator**, **Cloud Application Administrator** or **Application Administrator** in your Microsoft Entra ID tenant, to grant consent to the OpenDataDSL application
 * An **Owner** or **User Access Administrator** on the batch account (or its resource group), to assign the role
-* The OpenDataDSL **application (client) ID**, which OpenDataDSL support provides
+* The OpenDataDSL **application (client) ID**, shown in the [Custom Infrastructure](/docs/extensions/custom-infrastructure/overview) extension (or ask OpenDataDSL support)
 
 ## Step 1: Prepare the batch account
 
@@ -110,9 +110,9 @@ az role assignment create \
 
 Role assignments can take a few minutes to take effect.
 
-## Step 4: Send the details to OpenDataDSL
+## Step 4: Register the batch account in OpenDataDSL
 
-Send these details to OpenDataDSL support:
+An administrator of your company in OpenDataDSL (a user with the admin role) adds the batch account in the **Custom Infrastructure** extension (**Manage > Custom Infrastructure > Batch accounts**), tests it and saves it. See [Custom Infrastructure](/docs/extensions/custom-infrastructure/batch-accounts). The extension also shows the consent link and the role command, filled in for your account. If you don't have the extension, send these details to OpenDataDSL support instead:
 
 |**Detail**|**Example**|**Where to find it**|
 |-|-|-|
@@ -121,7 +121,7 @@ Send these details to OpenDataDSL support:
 |Entra ID tenant ID|`00000000-0000-0000-0000-000000000000`|**Microsoft Entra ID > Overview**, **Tenant ID**|
 |Default job name|`odsl-jobs`|The job you created in step 1|
 
-OpenDataDSL registers the batch account against your OpenDataDSL tenant. Only OpenDataDSL administrators can register batch accounts, so no one else can point processes at your account.
+The batch account must be in your own Microsoft Entra tenant, the one your company signs in to OpenDataDSL with: OpenDataDSL refuses any other, so no one else can point processes at your account. Only your company's administrators and OpenDataDSL can register batch accounts.
 
 ## Step 5: Run a process on your batch account
 
@@ -173,7 +173,7 @@ To stop OpenDataDSL using your batch account, do any of the following:
 
 * Remove the **Azure Batch Job Submitter** role assignment from the batch account
 * Delete the OpenDataDSL application under **Microsoft Entra ID > Enterprise applications**
-* Ask OpenDataDSL support to remove the batch account registration
+* Remove the batch account in the Custom Infrastructure extension (or ask OpenDataDSL support to)
 
 Processes that still reference the batch account will fail when they next run.
 

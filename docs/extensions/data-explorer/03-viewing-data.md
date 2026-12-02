@@ -134,6 +134,54 @@ A statistics table is not square: here each hub has a row and each statistic a c
 
 ![A table of statistics for each hub](/img/extensions/data-explorer/matrix-statistics.png)
 
+### Charts of a matrix
+
+The buttons above the choices switch between the **Table** and five charts. The explorer remembers the one you used last and opens the next matrix with it. **Ondate**, **Compare with** and **Show** work for every chart; **Colours** and **Lower half only** are for the table and the heatmap. **CSV** and **Copy table** always give the matrix itself.
+
+| View | What it shows |
+|-|-|
+| **Heatmap** | The matrix as a chart, coloured as the table is. Hover over a cell for its row, column and value; the values are written in the cells when the matrix has 16 rows or fewer |
+| **Correlation groups** | Each pair as a bubble, packed into four groups by its correlation. Only for a correlation matrix, or a covariance matrix shown **As correlations** |
+| **Ranked pairs** | The pairs as bars, highest at the top: **The strongest either way**, **The highest** or **The lowest**, 10, 20, 40 or all of them |
+| **Profile** | One item against all the others (for a table that is not square, one row or one column), highest first if you like |
+| **Distribution** | How the values of the pairs are spread, with their mean, median and range. A correlation matrix is counted in steps of 0.1 from -1 to 1 |
+
+A symmetric matrix counts each pair once (the diagonal is left out); a square matrix that is not symmetric counts every cell off the diagonal, and a table every cell. When you compare with another ondate, the heatmap, ranked pairs, profile and distribution show the changes; the correlation groups keep the values of the ondate shown, and each bubble's tip says what it was.
+
+#### Correlation groups
+
+The four groups are **Highly correlated**, **Mildly correlated**, **Mildly uncorrelated** and **Highly uncorrelated**. A pair goes in the first group its value reaches: by default 0.70 and above, 0.30 and above, 0 and above, and anything below 0. Beside each group is how many pairs it holds.
+
+| Setting | What it does |
+|-|-|
+| **Name** | Rename a group, for example "Negative" for the last one |
+| **from** | The lowest value of the first three groups. They must go down: the first group's boundary is the highest |
+| **By strength** | Groups by the size of the correlation and ignores its sign, so -0.8 counts as 0.8. Boundaries below 0 mean nothing then, so they change to 0.70, 0.40 and 0.20 |
+| **Bubble size** | **By strength**: the stronger the correlation, the bigger the bubble. **All the same**: every bubble the same size, to compare the number of pairs in each group |
+| **Defaults** | Back to the settings above |
+
+Your group settings are kept with your Data Explorer settings, so every correlation matrix you open uses them. Hover over a bubble for the pair and its value; click a group in the legend to hide it. The bubbles move into place when the chart opens; with a few hundred pairs this takes a few seconds. A matrix with more than 800 pairs shows the 800 strongest.
+
+Priya opens the correlations as groups. The gas hubs are highly correlated with each other, and Brent moves against the power hubs:
+
+![The correlations packed into four groups](/img/extensions/data-explorer/matrix-groups.png)
+
+The heatmap of the lower half:
+
+![The correlations as a heatmap](/img/extensions/data-explorer/matrix-heatmap.png)
+
+The 20 strongest pairs, coloured by their group:
+
+![The strongest pairs ranked](/img/extensions/data-explorer/matrix-ranked.png)
+
+How Brent correlates with each of the others:
+
+![Brent against the others](/img/extensions/data-explorer/matrix-profile.png)
+
+And how the correlations are spread:
+
+![The spread of the correlations](/img/extensions/data-explorer/matrix-distribution.png)
+
 ---
 
 ## Master data

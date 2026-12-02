@@ -14,18 +14,53 @@ This page is for tenant administrators, and for anyone building extensions that 
 
 ## Enabling Fusion AI
 
-Fusion AI is a premium feature. It is enabled for a tenant by OpenDataDSL, which sets the tenant's AI API key. Until then, the Studio shows **Fusion AI is not enabled** instead of the chat.
+Fusion AI is a premium feature, and runs on Anthropic's Claude models. It is enabled for your company in one of two ways:
+
+- OpenDataDSL sets up an AI API key for you, with your agreement.
+- Your administrators add your company's own Anthropic API key on the [Settings screen](#the-settings-screen). Fusion then makes its requests with your Anthropic account, and they are charged to it.
+
+When both are set, Fusion uses your own key. Until one is set, the Studio shows **Fusion AI is not enabled** instead of the chat.
 
 ### Tenant settings and properties
 
 | Name | Kind | What it does |
 |-|-|-|
-| `AI_API_KEY` | Setting | Enables Fusion AI for the tenant. Set by OpenDataDSL. |
+| `AI_API_KEY` | Property | Your company's own Anthropic API key. Used first when it is set. Set by your administrators on the [Settings screen](#the-settings-screen), and never shown again: only its last 4 characters. |
+| `AI_API_KEY` | Setting | The AI API key OpenDataDSL sets up for you. Used when you do not have your own. Set by OpenDataDSL. |
 | `AI_INCLUDED_TOKENS` | Setting | The bundles of 10M tokens included each month before billing starts. Set by OpenDataDSL from your agreement. |
-| `AI_TOKEN_BUDGET` | Property | The monthly budget, in bundles on top of the included ones. Set on the [Billing insight](/docs/extensions/fusion-ai/billing#setting-a-budget-and-a-limit). |
-| `AI_TOKEN_LIMIT` | Property | The monthly limit, in bundles on top of the included ones. When it is reached, no new Fusion sessions are allowed. Set on the Billing insight. |
-| `AI_TOKEN_NOTIFY` | Property | User emails and user groups emailed at the budget and the limit, separated by commas. Set on the Billing insight. |
-| `AI_PLAYBOOK_SELF_APPROVAL` | Property | Set to `true` to let the person who started a playbook run approve its gates. By default they cannot. |
+| `AI_TOKEN_BUDGET` | Property | The monthly budget, in bundles on top of the included ones. Set on the [Settings screen](#the-settings-screen). See [Setting a budget and a limit](/docs/extensions/fusion-ai/billing#setting-a-budget-and-a-limit). |
+| `AI_TOKEN_LIMIT` | Property | The monthly limit, in bundles on top of the included ones. When it is reached, no new Fusion sessions are allowed. Set on the Settings screen. |
+| `AI_TOKEN_NOTIFY` | Property | User emails and user groups emailed at the budget and the limit, separated by commas. Set on the Settings screen. |
+| `AI_PLAYBOOK_SELF_APPROVAL` | Property | Set to `true` to let the person who started a playbook run approve its gates. By default they cannot. Set on the Settings screen. |
+
+---
+
+## The Settings screen
+
+**Fusion AI > Settings** holds your company's own Fusion AI settings. Everyone who can open Fusion AI can see it.
+
+### API key
+
+Shows whether Fusion AI is enabled, which key is in use, the last 4 characters of your own key if you have one, and whether OpenDataDSL has set up a key for you.
+
+- **Use your own key** (or **Replace your key**) asks for your Anthropic API key. It is checked with Anthropic before it is saved, and is used from the next message, for everyone in your company.
+- **Remove your key** goes back to the key OpenDataDSL set up for you. If there is none, Fusion AI is not available until a key is added again. Conversations, playbooks and settings are kept.
+
+Only users with a security policy that allows them to update the tenant can set or remove your own key. Other users see it read only.
+
+When you use your own key:
+
+- Your Anthropic organisation needs access to the models Fusion uses: Claude Haiku, Sonnet and Opus, depending on the assistant that answers. Its rate limits need to suit how much your company uses Fusion.
+- Token usage is still recorded on the Token Usage and Billing insights, and counts towards your budget and limit.
+- If Anthropic stops accepting the key, for example because it was disabled or your account ran out of credit, Fusion cannot answer until you replace or remove it.
+
+### Budget and limit
+
+The monthly budget and limit, and who is emailed when they are reached. See [Setting a budget and a limit](/docs/extensions/fusion-ai/billing#setting-a-budget-and-a-limit). These used to be set on the Billing insight, which now only shows them.
+
+### Playbook approvals
+
+Tick **Let the person who started a playbook run approve its gates** to allow it (`AI_PLAYBOOK_SELF_APPROVAL`). By default a second person has to approve.
 
 ---
 
@@ -37,7 +72,7 @@ The extension installs feature policies, which decide who sees each tab, and acc
 
 | Policy | Controls |
 |-|-|
-| `extension.odsl.fusion-ai` | The Fusion AI extension: the Studio, Agents, Assistants, Tools and Architecture tabs |
+| `extension.odsl.fusion-ai` | The Fusion AI extension: the Studio, Agents, Assistants, Tools, Settings, Insights and Architecture screens |
 | `extension.odsl.fusion-ai.playbooks` | The **Playbooks** screen, with its **Library**, **My playbooks** and **Tasks** tabs, for people who write or run playbooks and approve runs |
 
 To let only your data team write playbooks while everyone can run them, leave `extension.odsl.fusion-ai.playbooks` open to everyone and limit writing to the `FusionAIPlaybooks` access policy (below): give everyone read access and the data team full access.

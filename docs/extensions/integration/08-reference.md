@@ -56,6 +56,7 @@ tags: [extension, integration, reference, plug-in, secrets, troubleshooting]
   "codes": "own",
   "reportKey": "FINANCE_BLOB",
   "stage": "production",
+  "tenorMaps": [{"name": "ICE codes", "standard": "ICE", "patterns": {"GY": "GAS{YY}"}, "rows": [{"from": "M01", "to": "FRONT"}], "unmapped": "keep"}],
   "secrets": [{"name": "accountKey", "secret": "finance_blob_accountkey"}]
 }
 ```
@@ -67,6 +68,7 @@ tags: [extension, integration, reference, plug-in, secrets, troubleshooting]
 | `codes` | The identities its items are sent with: `plugin` (the plug-in's, shared), `own` (`<code>_<identity>`, such as `finance_blob_blob_code`) or another system's id (that system's). The engine gives the plug-in's ODSL each item's identities under the plug-in's names whichever it is. |
 | `reportKey` | The key of its daily report `INTEGRATION_<KEY>`, the default of its groups. |
 | `stage` | Where the system is in its life: `sandbox`, `development`, `testing` or `production`, or none. A new system starts in `development`. Set next to the **System** box (see [Stages](/docs/extensions/integration/how-it-works#stages)); nothing in a run depends on it. |
+| `tenorMaps` | Optional: its [tenor maps](/docs/extensions/integration/tenors#the-maps-of-a-system). Each has a `name`, a `standard` (`ICE`, `NYMEX`, `NAMES`, `ICE4` or `NAMES4`, or none), `patterns` by tenor type (`M`, `Q`, `S`, `HY`, `Y`, `GY`, `W`, `D`), exact `rows` (`from` a relative or absolute tenor, `to` the id) and `unmapped` (`keep` or `skip`). |
 | `secrets` | For each secret the plug-in reads (by `name`), the `secret` record that keeps its value. |
 | `script`, `kinds`, `identities`, `groupSettings`, `dataProperties`, `transformations` | A custom system only: its ODSL and what it needs, with the same fields as a plug-in's `configuration.integration` (see [Writing a plug-in extension](#writing-a-plug-in-extension)). A custom system's `secrets` have every field of a plug-in's. |
 | `copiedFrom`, `upgradedFrom` | On a copy, the system it was copied from; on an upgraded system, the plug-in or `custom.<code>` record it was made from. |
@@ -91,7 +93,9 @@ tags: [extension, integration, reference, plug-in, secrets, troubleshooting]
   "transformation": {"name": "exportBlendedCurves", "parameters": {"count": 12, "skip": 0}},
   "validation": "required",
   "noValidateItems": ["NGE.POWER.GB:BASE"],
-  "validateItems": []
+  "validateItems": [],
+  "tenors": {"types": [{"type": "M", "count": 12}, {"type": "Q", "count": 4}], "exclude": "BOM", "ahead": 24, "map": "ICE codes"},
+  "function": {"script": "hub_transforms", "name": "toHub"}
 }
 ```
 
@@ -103,13 +107,15 @@ tags: [extension, integration, reference, plug-in, secrets, troubleshooting]
 | `report` | The report key. |
 | `offset`, `calendar` | The ondate offset in business days, and its calendar. |
 | `curves` | `exact` (the curve for the ondate) or `previous` (the curve for the ondate or the latest one before it). |
-| `settings` | The system's group settings. |
+| `settings` | The system's group settings. For the generic plug-ins, `format`, `transformer`, `contentType` and `columns` (the CSV columns, in order) are set on the group's [Transform](/docs/extensions/integration/transform) tab. |
 | `secrets` | Optional: the secret records this group reads instead of the system's, by secret name. Left out when the group uses the system's secrets. |
 | `alerts` | Optional: `raise` (true to raise an alert when items fail or have no data), `severity` and `agent`. |
 | `optional` | Optional: the ids of the items that are not available every day. |
 | `transformation` | Optional: which of the system's transformations the group uses, with its parameter values: `{name, parameters}`. Left out, the first the system lists. The hooks read `ctx.transformation` and `intParam(ctx, "name", default)`. |
 | `validation` | Optional: `required` sends only validated data (the [validation gate](/docs/extensions/integration/validation-gate)). Left out, the group sends all data. |
 | `corrections` | Optional: `mode` (`send` or `approve`; left out, corrections are off), `lookback` (days, default 62) and `resend` (`all`, or `first` for only the first ondate a value is in). See [Corrections](/docs/extensions/integration/corrections). |
+| `tenors` | Optional, curves and options: the [tenor rules](/docs/extensions/integration/tenors). `types` (each `type`, with `count` and `skip`), `include` and `exclude` (tenor codes), `ahead` (months), `from` and `to` (dates, `yyyy-MM-dd`) and `map` (the name of one of the system's `tenorMaps`). Left out, every contract is sent with its own tenor id. |
+| `function` | Optional, generic plug-ins: the [ODSL function](/docs/extensions/integration/transform#the-odsl-function) each item message goes through: `script` (an ODSL script of category `odsl.integration`) and `name` (a function of it with one parameter). |
 | `validateItems`, `noValidateItems` | Optional: the ids of the items that differ from the group: always validated, or never. An item in neither list follows `validation`. |
 
 ---
@@ -251,7 +257,7 @@ The runner is written like a custom system's ODSL (see [How the ODSL works](/doc
 
 In a dry run, a runner's `integrationExportItem` can return `intDryRun(status, preview)` instead of the status text: `preview` is the text it would have sent, kept on the item as `preview` and shown with **Preview** on the daily report.
 
-A runner can apply a Mustache template to its data with the engine's `intTryTransform(template, data)`, as the generic plug-ins do for their **Transformer** setting: `template` is the name of a mustache script (`#` for a public one) or the template text, `data` an object or a list. It returns `value` (the text) and `error` (null when it worked). The template is applied on the platform with `POST script/v1?_function=mustache` and the body `{template, data}`, which answers `{text}`; in ODSL that is `run script mustache with req`.
+A runner can apply a Mustache template to its data with the engine's `intTryTransform(template, data)`, as the generic plug-ins do for their **Mustache template** (`transformer` setting): `template` is the name of a mustache script (`#` for a public one) or the template text, `data` an object or a list. It returns `value` (the text) and `error` (null when it worked). The template is applied on the platform with `POST script/v1?_function=mustache` and the body `{template, data}`, which answers `{text}`; in ODSL that is `run script mustache with req`. (Platforms before the 26/11/2026 server release also want `_id` and `script` in the body: a browser call can add `_id: "mustache"`, `scriptType: "mustache"` and `script` (any base64 text); `run script mustache` cannot, so templates in runs need that release.)
 
 ---
 

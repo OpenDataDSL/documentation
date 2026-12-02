@@ -62,13 +62,14 @@ A Home page task or a link can open the Data Explorer ready for a job with view 
 | A metric timeseries | Its metrics `GET metric/v1?_function=listMetrics&provider=PROVIDER`; saving `POST object/v1/private` with `{_id: RECORD, KEY: {_id: KEY, _type: "VarMetricTimeSeries", provider, metric, ...}}`; recent values `GET data/v1/{source}/ID?_range=last(48)` |
 | GEO Data | `GET object/v1/{source}` with `_filter` `{"geoLocation.coordinates": {"$exists": true}}`, near a point the query parameter `geoLocation=within(sphere([LNG,LAT],RADIANS))` (the radius in km divided by 6378.1); types `_distinct=_type`; placing a record `POST object/v1/private` with `{_id, _type, geoLocation: {type: "Point", coordinates: [LNG, LAT]}}` |
 | Documentation | A record's documents are its `_links` entries with `_service` `documentation`; reading one `GET documentation/v1/{source}/SCOPE:ENTITY:NAME` (a Link or JSON document with `Accept: text/html`); saving `POST documentation/v1/private` with `{_type: "VarDocumentation", documentationType: "Default", scope, entity, name, language: "en", content, tags: ["title:..."]}`; deleting `DELETE documentation/v1/private/OBJECTID` |
+| Feedback | `POST feedback/v1` with `{category: "extension", extension: "odsl.data_explorer", name: "Data Explorer", positive, message, context}` (the platform adds the tenant, your user and the time) |
 | Insights | `GET reportconfig/v1/all?_limit=-1` (categories Item Insights and Data Insights); running one `GET report/v1/{source}/REPORT` with `Accept: text/html` and `_properties={"ID", "SOURCE", "SERVICE": "data"}` |
 
 ---
 
 ## Permissions
 
-The Data Explorer shows only what the platform lets you read. Groups you can see are your own and the shared ones. Adding to a group changes it for everyone who uses it. Tabs and actions from other extensions follow those extensions' own rules (for example editing needs the update right). Changing the documentation of a private item needs the update right on it; notes on public and common items are your organisation's own.
+The Data Explorer shows only what the platform lets you read. Groups you can see are your own and the shared ones. Adding to a group changes it for everyone who uses it. Tabs and actions from other extensions follow those extensions' own rules (for example editing needs the update right). Changing the documentation of a private item needs the update right on it; notes on public and common items are your organisation's own. Sending feedback needs the create right on the feedback service, which the extension's `DataExplorerFeedback` policy gives everyone when it is installed.
 
 ---
 
@@ -94,6 +95,7 @@ The Data Explorer shows only what the platform lets you read. Groups you can see
 | **There is no matrix ...** | The matrix has no ondate on or before the one asked for, or none before it to compare with |
 | **The browser did not allow copying here** | The page is not allowed to use the clipboard: use **CSV** instead |
 | The **Metric** tab says it could not read the metrics of a provider | The platform could not list them (for an Azure provider, Azure did not answer): the metric that is saved is still shown |
+| **Your feedback could not be sent: you are not allowed to send feedback** | The `DataExplorerFeedback` policy is missing: ask your administrator to reinstall (or upgrade) the Data Explorer |
 | **The documentation could not be read** | The platform's documentation service did not answer: open the tab again. If it keeps happening, check that your tenant has the documentation service (it is not part of the community plan) |
 | A deleted document is still linked from the record in the portal | Deleting a document does not remove the link the platform added to the record when it was saved. The Data Explorer leaves such links out |
 | A report on the **Insights** tab says it could not be run | The report's template failed on the platform: open it from the portal's Data screen to see its own message |

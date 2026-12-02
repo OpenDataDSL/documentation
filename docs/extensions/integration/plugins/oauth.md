@@ -36,8 +36,8 @@ Once installed, add a system that sends with it: select **New system** and choos
 | Group setting | **API key header** (`apiKeyHeader`) | `Ocp-Apim-Subscription-Key` unless you change it. The header the API key secret is sent in, when it is set. |
 | Group setting | **Messages** (`layout`) | `item` or `group`, `group` unless you change it. `item`: one message per data item; `group`: one for the whole run. |
 | Group setting | **Most items in one message** (`maxItems`) | `100` unless you change it. With one message per group, a bigger group is sent in several messages, each with `part` and `parts`. |
-| Group setting | **Transformer** (`transformer`) | Optional: the name of a mustache script (`#` for a public one) to transform the data with. Its text is sent instead of the JSON. See [Transforming with a Mustache template](/docs/extensions/integration/plugins/generic-content#transforming-with-a-mustache-template). |
-| Group setting | **Content type** (`contentType`) | With a transformer: the content type of its text, such as `text/csv` or `application/xml`, `text/plain` unless you change it. |
+| Group setting | **Mustache template** (`transformer`) | Optional, set on the group's **Transform** tab: the name of a mustache script (`#` for a public one), or the template text, to transform the data with. Its text is sent instead of the JSON. See [Transforming with a Mustache template](/docs/extensions/integration/plugins/generic-content#transforming-with-a-mustache-template). |
+| Group setting | **Content type** (`contentType`) | With a template, set on the **Transform** tab: the content type of its text, such as `text/csv` or `application/xml`, `text/plain` unless you change it. |
 | Group setting | **Send** (`send`) | Ticked unless you change it. Untick for a dry run: everything is built and counted, nothing is sent, and no token is asked for. |
 | Secret, kept in `integration_oauth_clientid` | **Application (client) id** (`clientId`) | The application or client id registered with the identity provider. |
 | Secret, kept in `integration_oauth_clientsecret` | **Client secret** (`clientSecret`) | The secret of the application. |

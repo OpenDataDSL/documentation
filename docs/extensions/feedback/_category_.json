@@ -1,0 +1,7 @@
+{
+  "label": "Feedback",
+  "link": {
+    "type": "generated-index",
+    "description": "See the feedback you have given OpenDataDSL and the replies, and reply to it, change it and close it."
+  }
+}

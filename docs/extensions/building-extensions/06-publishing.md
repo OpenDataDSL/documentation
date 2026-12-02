@@ -76,6 +76,20 @@ e = ${extension:public/"acme.positions"}
 publish e to "private"
 ```
 
+### Update notices
+
+Every OpenDataDSL extension checks itself for a newer version. A moment after one of its screens opens, it compares the version installed in your tenant and environment with the published one, and does the same for the extensions it depends on. If a newer version has been published, a small card in the top right corner shows the installed and published versions with an **Update** button. **Update** asks you to confirm, then installs the published version exactly as installing it again would: the extension's `upgrade` script runs, and your changes to its policies are kept. Then **Reload** opens the screen again on the new version. Close the card to hide it until you next sign in.
+
+- The update applies to everyone in the tenant and environment shown on the card, so it needs the right to install extensions; if you do not have it, the card says so.
+- Only extensions installed from the public catalogue are checked. An extension you saved yourself (with `save e`) is never offered an update.
+- Each extension is checked at most every 2 minutes, so moving between screens stays quick.
+
+To give your own extension the same check, copy the shared `ODSLExtUpdate` module (`odsl-extensions/shared/odsl-update.js`) into the script of its common partial and call it with the extension's id:
+
+```js
+ODSLExtUpdate.check({extension: "acme.positions"});
+```
+
 ---
 
 ## Uninstalling

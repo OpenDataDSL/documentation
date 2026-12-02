@@ -43,6 +43,7 @@ Each task comes with the extension that does the work, so it appears when that e
 | Check | Check for overnight production issues | Alerts | Root causes, process and system alerts, failed loads and time-outs |
 | Check | Check for data validation failures | Validation | Quality and validation alerts |
 | Check | Check delivery against SLA | Alerts | Late and incomplete dataset deliveries |
+| Check | Update your extensions (under **See all tasks**, suggested to operations and managers) | The **Extension updates** screen (comes with Home) | Counts the installed extensions with a newer version |
 | Find | Find and validate data | The **Data** screen (comes with Home) | |
 | Support | Log a product support ticket | The OpenDataDSL service desk, Product Support (comes with Home) | |
 | Support | Log a data support ticket | The OpenDataDSL service desk, Data Support (comes with Home) | |

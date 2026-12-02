@@ -29,6 +29,14 @@ Choose **Information**, **Smart Data**. The **Smart data** tab lists your compan
 | **New** | Anything else: you choose the kind (smart curve or smart timeseries) and a name, and fill in the rest |
 | **Create with Fusion AI** | You describe it in your own words and Fusion AI finds the data and writes the expression (see [Smart data with Fusion AI](/docs/extensions/smart-data/fusion-ai)) |
 
+### Starting from a curve or timeseries in the Data Explorer
+
+When the [Data Explorer](/docs/extensions/data-explorer/overview) is installed, a curve you open there has a **New smart curve** button, and a timeseries a **New smart timeseries** button, beside **Add an automation**. It opens the **Smart Data** screen and asks only for a name (suggested from the curve's id). The new smart curve or timeseries starts with the one you had open as its **base**, called `BASE` in the expression, and the preview shows it straight away. Add your inputs and expression, then save it as in step 7 below.
+
+![The New smart curve button on a curve in the Data Explorer](/img/extensions/smart-data/new-from-data-explorer.png)
+
+The buttons are on stored curves, smart curves, event curves and composed curves, and on every kind of timeseries except a tenor of a curve. Public data can be the base too.
+
 ---
 
 ## 2. Choose an example

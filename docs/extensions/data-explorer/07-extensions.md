@@ -18,7 +18,7 @@ The Data Explorer is the place for anything about a record or a data item, so ot
 |-|-|-|-|
 | Master Data Management | **Edit** tab: change the record's properties | | **Bulk update in Master Data Management**: change properties or the type of the selected records together |
 | Data Management | | **Edit** tab on stored curves and plain timeseries: change the definition and values. Every other kind of data has its own editor: smart data the **Smart Data** tab, metric timeseries the **Metric** tab, composed curves and timeseries Composer's **Composer** tab, and event curves, timeseries and options, curve series and matrices the Data Explorer's **Definition** tab | **Bulk update in Data Management** |
-| Smart Data | **Smart Data** tab, and **New smart curve** / **New smart timeseries** actions that open it ready to make one on this record | **Smart Data** tab on smart curves and timeseries: open it in the smart data workspace | |
+| Smart Data | **Smart Data** tab, and **New smart curve** / **New smart timeseries** actions that open it ready to make one on this record | **Smart Data** tab on smart curves and timeseries: open it in the smart data workspace. **New smart curve** button on a curve and **New smart timeseries** button on a timeseries: a new one with the item as its base, opened in the Smart Data screen | |
 | Event Data | **Event Data** tab: the record's event lists | **Events** tab on event lists, with **New event curve**, **New event timeseries** and **New event options** actions; **Event list** tab on event curves, timeseries and options, opening the list with the definition | |
 | Validation | | **Validation** tab on curves and timeseries | **Add validation**: bulk changes with the selected curves or timeseries |
 | Group Manager | **Groups** tab: the groups it is in | **Groups** tab | |
@@ -50,6 +50,7 @@ e.configuration.data_explorer.contributions = [dxRecord, dxNewCurve, dxOpen]
 | `label`, `icon`, `description` | What the tab or menu shows (a Bootstrap icon name) |
 | `place` | `record` (master data), `data` (a data item) or `selection` (the ticked results) |
 | `kind` | `tab`, or `action` (the item's More menu; the results' More menu for `selection`) |
+| `button` | For an action on an item: `true` shows it as a button beside **Add an automation** instead of in the More menu. Smart Data's **New smart curve** on a curve uses it, with `open` `navigate` to open its Smart Data screen |
 | `types` | What it is for: `object`, `curve`, `timeseries`, `options`, `eventlist`, or a precise type such as `smartcurve`, `eventcurve`, `eventoptions`, `curvedates`, also `smart` and `event`. Empty: everything of the place |
 | `exclude` | Types it is not for, even when `types` matches (the same names as `types`, also `metrictimeseries` and `curveseries`). Data Management's **Edit** has the types `curvedates` and `timeseries` and excludes `smart`, `event`, `metrictimeseries`, `composedcurve`, `composedtimeseries` and `curveseries` |
 | `sources` | `private`, `public` or both (the default) |

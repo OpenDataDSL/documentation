@@ -11,7 +11,7 @@ tags: [fusion-ai, mcp, claude, claude-code, integration]
 [Claude Code](https://code.claude.com) is Anthropic's coding assistant for the terminal, IDEs and desktop. Connected to Fusion AI, it can look up your data, curves, types, scripts and processes while it works on your code, and validate and save ODSL scripts to your tenant.
 
 :::tip The OpenDataDSL plugin for Claude
-If you're building ODSL scripts, insights or extensions, install the **OpenDataDSL** plugin instead of adding the server by hand. It includes this server and adds skills that teach Claude the ODSL language and the house style. In a Claude Code session, run `/plugin`, find **OpenDataDSL** on the **Discover** tab and install it. See [Build with Claude](/docs/extensions/building/claude). The manual set-up below is for when you want only the server.
+If you're building ODSL scripts, insights or extensions, install the **OpenDataDSL** plugin instead of adding the server by hand. It includes this server and adds skills that teach Claude the ODSL language and the house style. In a Claude Code session, run `/plugin marketplace add OpenDataDSL/odsl-claude-plugin` and then `/plugin install opendatadsl@opendatadsl`. The plugin's source is the GitHub repository [OpenDataDSL/odsl-claude-plugin](https://github.com/OpenDataDSL/odsl-claude-plugin). See [The OpenDataDSL plugin for Claude](/docs/product/mcp/claude-plugin). The manual set-up below is for when you want only the server.
 :::
 
 Claude Code talks to the hosted MCP endpoint directly using the Streamable HTTP transport. There is nothing extra to install, and no OAuth settings or headers are needed.

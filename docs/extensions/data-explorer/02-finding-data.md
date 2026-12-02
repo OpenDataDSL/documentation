@@ -16,6 +16,14 @@ The first time you open the Data Explorer, a short tour shows you around: each s
 
 ![The tour, on the search box](/img/extensions/data-explorer/tour.png)
 
+## Giving feedback
+
+Select **Feedback** at the top right to tell us what you think of the Data Explorer. Choose **I like it** or **Something is wrong**, add a message if you want to (what you like, or what you were doing, what you expected and what happened), and select **Send feedback**, or press **Ctrl+Enter**.
+
+![The Feedback dialog](/img/extensions/data-explorer/feedback.png)
+
+**Include what I was looking at** adds the screen and tab you were on and the kind of item open (for example a curve on the Documentation tab), never the item itself or its data; untick it to leave that out. Your feedback goes to the OpenDataDSL team with your name and email, so we can follow it up.
+
 ---
 
 ## The finder

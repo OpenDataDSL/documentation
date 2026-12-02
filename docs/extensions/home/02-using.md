@@ -38,11 +38,26 @@ The most urgent task comes first: the highest alert priority, then the most open
 
 A task that watches alerts and has none open says so, for example **All on time** or **Builds OK**, so you can see at a glance that it was checked.
 
+**Update your extensions** counts something else: the extensions installed in your tenant that have a newer published version. It moves under **Needs you now** while there is one to install, names them (for example **Integration 5 to 6, Molecule 1 to 3**), and says **All up to date** otherwise. See [Updating your extensions](#updating-your-extensions).
+
 The page checks the alerts again every 2 minutes while it is showing, and when you come back to it. When an alert is closed, its task goes back to its group.
 
 :::note
 The counts come from your open alerts, and the shared alerts about the common and public datasets your team follows. If your alerts cannot be read (for example, the Alerts extension is not installed), the tasks show without counts and the page says so under the group buttons.
 :::
+
+---
+
+## Updating your extensions
+
+The **Update your extensions** task opens **Manage > Extension updates**: every extension installed in this tenant and environment, with the version you have and the latest published version and its date. The ones with a newer version come first.
+
+- **Update** on a row asks you to confirm, then installs the new version of that extension. **Update all** updates every one with a newer version, the ones others depend on first (for example Integration before its Molecule plug-in).
+- Updating works like installing the extension again: its upgrade script runs, and your changes to its policies are kept. It applies to everyone in the tenant and environment, so it needs the right to install extensions; if you do not have it, the row says so.
+- Reload the portal afterwards to use the new versions.
+- **Saved here** marks an extension saved in your tenant rather than installed from the catalogue, and **Not in the catalogue** one that is no longer published: neither is updated.
+
+Each extension's own screens also show a small card when a newer version of it is published. See [Update notices](/docs/extensions/building/publishing#update-notices).
 
 ---
 

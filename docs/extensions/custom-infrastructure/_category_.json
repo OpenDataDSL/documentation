@@ -1,0 +1,7 @@
+{
+  "label": "Custom Infrastructure",
+  "link": {
+    "type": "generated-index",
+    "description": "Use your own Azure Key Vault, Service Bus namespace and Batch accounts with OpenDataDSL, with step-by-step guidance for what to set up in Azure and what to enter here."
+  }
+}

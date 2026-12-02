@@ -26,11 +26,12 @@ Once installed, add a system that sends with it: select **New system** and choos
 |-|-|-|
 | Identity | `blob_code` | The code the receiving system knows the data by. Left empty, the data id is sent, such as `NGE.GAS.TTF:MID`. |
 | Group setting | **Container URL** (`url`) | `https://<account>.blob.core.windows.net/<container>`, optionally followed by a folder. |
-| Group setting | **File format** (`format`) | `csv` or `json`, `csv` unless you change it. `csv`: one row per value; `json`: the item message, or all of them with their group. Not used with a transformer. See [What the generic plug-ins send](/docs/extensions/integration/plugins/generic-content). |
+| Group setting | **File format** (`format`) | `csv` or `json`, set on the group's **Transform** tab, `csv` for a new group. `csv`: one row per value; `json`: the item message, or all of them with their group. With a template the files are its text. See [Transforming what is sent](/docs/extensions/integration/transform). |
+| Group setting | **CSV columns** (`columns`) | Optional, CSV files: the columns of the files in order, chosen on the **Transform** tab. Left out, the standard columns. See [CSV columns](/docs/extensions/integration/plugins/generic-content#csv-columns). |
 | Group setting | **File name** (`fileName`) | `{group}_{yyyymmdd}.{ext}` unless you change it. A pattern of the file name: see [File names](/docs/extensions/integration/plugins/generic-content#file-names). |
 | Group setting | **Messages** (`layout`) | `item` or `group`, `group` unless you change it. `item`: one message or file per data item; `group`: one for the whole run. |
-| Group setting | **Transformer** (`transformer`) | Optional: the name of a mustache script (`#` for a public one) to transform the data with. Its text is sent instead of the JSON or CSV. See [Transforming with a Mustache template](/docs/extensions/integration/plugins/generic-content#transforming-with-a-mustache-template). |
-| Group setting | **Content type** (`contentType`) | With a transformer: the content type of its text, such as `text/csv` or `application/xml`, `text/plain` unless you change it. A file gets the matching `{ext}`. |
+| Group setting | **Mustache template** (`transformer`) | Optional, set on the group's **Transform** tab: the name of a mustache script (`#` for a public one), or the template text, to transform the data with. Its text is sent instead of the JSON or CSV. See [Transforming with a Mustache template](/docs/extensions/integration/plugins/generic-content#transforming-with-a-mustache-template). |
+| Group setting | **Content type** (`contentType`) | With a template, set on the **Transform** tab: the content type of its text, such as `text/csv` or `application/xml`, `text/plain` unless you change it. A file gets the matching `{ext}`. |
 | Group setting | **Send** (`send`) | Ticked unless you change it. Untick for a dry run: everything is built and counted, nothing is sent. |
 | Secret, kept in `integration_blob_accountkey` | **Storage account key** (`accountKey`) | The access key of the storage account (Access keys in the Azure portal). |
 

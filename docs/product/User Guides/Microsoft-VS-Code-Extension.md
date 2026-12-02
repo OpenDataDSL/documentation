@@ -214,6 +214,32 @@ To create or open it, right-click in the script and select **Edit the script's i
 }
 ```
 
+### The repo's folders: _root and _dir
+
+When you run or debug a script from VS Code, it has two variables with the folders it was run from:
+
+| Variable | Holds | Example |
+|-|-|-|
+| `_root` | The folder open in VS Code that holds the script, usually the root of the repo | `D:/src/odsl-extensions` |
+| `_dir` | The folder the script is in | `D:/src/odsl-extensions/deploy` |
+
+Both use forward slashes and have no slash at the end. With no folder open in VS Code, `_root` is the same as `_dir`. Text that is not saved as a file (an untitled editor) has a `_root` but no `_dir`. Scripts run on the platform have neither.
+
+They let a script load files from the repo wherever it is cloned, so anyone who opens the repo can run it. For example, a script that uploads the scripts an extension needs, to a client's environment with `sudo`:
+
+```js
+sudo "client_tenant"
+
+path = _root + "/extensions/integration/molecule/"
+
+export = ${script:file/path + "molecule-export-curves.odsl"}
+export.id = "odsl-extensions\extensions\integration\molecule\molecule-export-curves"
+export.scriptType = "odsl"
+save ${script:export}
+```
+
+To change which folder `_root` is, set `root` in a launch configuration in `launch.json`.
+
 ### The result
 
 The output of `print` and `log` goes to the **Debug Console**. When the script ends, the Debug Console shows whether it succeeded, how long it took, and its result. If it fails, the error shows with the line it happened on: select it to go to that line.

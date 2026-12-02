@@ -16,7 +16,7 @@ tags: [extension, automations, automation, reference]
 |-|-|-|
 | Automations | `automation` | Shared by all companies on the platform, so every record holds its company and environment, and you only see your own. Each automation has a `target`, a `template` (the sentence), `conditions` (the triggers: `source`, `service`, `id`, `action`, and `did` for derived items), `properties` (the settings), `enabled` and `owner` |
 | Runs | `automationlog` | Your company's private data, one record per run, see [The automation log](#the-automation-log) |
-| Targets | `automationtarget` | OpenDataDSL's public targets and your company's private ones; a private target replaces a public one with the same id |
+| Targets | `automationtarget` | OpenDataDSL's public targets and your company's private ones; a private target replaces a public one with the same id. Each has a `script`, a `template`, `inputs` (the settings users fill in) and `properties` (settings fixed for every automation), see [Your own targets](/docs/extensions/automations/targets#your-own-targets) |
 
 The REST services are described in the REST API guide: [automation](/docs/api/rest/service/automation), [automationlog](/docs/api/rest/service/automationlog) and [automationtarget](/docs/api/rest/service/automationtarget).
 
@@ -94,5 +94,6 @@ The feature only decides who sees the screen. What each person can read and chan
 | A message such as `Request failed: 403 Forbidden - ...` | The platform refused the change. The text after the dash is the platform's reason, usually a missing permission |
 | **Last run** says **Never** for an automation that runs | Runs are only counted for the environment you are signed in to |
 | The New tab does not find an item | Check the **Service** and **Source**. You can also type the full id and select **Show what it can do** |
+| A script target fails with "Unknown script" | The target's **ODSL script** id is wrong, or the script was renamed or deleted. Edit the target on the [Targets tab](/docs/extensions/automations/targets#changing-and-deleting-your-targets) |
 | A target is missing from the New tab | The target does not work with the item's service or with the action you filtered on. See its **Works with** on the [Targets tab](/docs/extensions/automations/targets) |
 | An automation keeps coming back after it is deleted | Another extension keeps it, such as Validation or Composer. Change it there |

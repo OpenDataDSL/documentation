@@ -1,0 +1,7 @@
+{
+  "label": "Matrix Generator",
+  "link": {
+    "type": "generated-index",
+    "description": "Build correlation, covariance and statistics matrices of the curves and timeseries in a group on a schedule, and keep them on master data, one for each ondate."
+  }
+}

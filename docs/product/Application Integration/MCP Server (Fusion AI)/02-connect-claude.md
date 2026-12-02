@@ -9,7 +9,7 @@ tags: [fusion-ai, mcp, claude, integration]
 # Connecting Claude to the Fusion AI MCP Server
 
 :::tip The OpenDataDSL plugin for Claude
-The easiest way to connect Claude is to add the **OpenDataDSL** plugin from **Customize > Plugins** in Claude. It includes this server and adds skills for writing ODSL scripts, insights and extensions, and it works in Claude, Claude Cowork and Claude Code. See [Build with Claude](/docs/extensions/building/claude). The manual set-up below is for when you want only the server.
+The easiest way to connect Claude is to add the **OpenDataDSL** plugin, from the GitHub repository [OpenDataDSL/odsl-claude-plugin](https://github.com/OpenDataDSL/odsl-claude-plugin), under **Customize > Plugins** in Claude. It includes this server and adds skills for writing ODSL scripts, insights and extensions, and it works in Claude, Claude Cowork and Claude Code. See [The OpenDataDSL plugin for Claude](/docs/product/mcp/claude-plugin). The manual set-up below is for when you want only the server.
 :::
 
 :::note Using Claude Code?

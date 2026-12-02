@@ -31,7 +31,7 @@ You need:
 * An Azure Key Vault in your subscription
 * A **Global Administrator**, **Cloud Application Administrator** or **Application Administrator** in your Microsoft Entra ID tenant, to grant consent to the OpenDataDSL application
 * An **Owner** or **User Access Administrator** on the key vault, to give the application access
-* The OpenDataDSL **application (client) ID**, which OpenDataDSL support provides
+* The OpenDataDSL **application (client) ID**, shown in the [Custom Infrastructure](/docs/extensions/custom-infrastructure/overview) extension (or ask OpenDataDSL support)
 
 ## Step 1: Grant consent to the OpenDataDSL application
 
@@ -95,7 +95,9 @@ Either way, OpenDataDSL can't see or change your vault's keys, certificates, set
 
 If the vault's firewall only allows selected networks, OpenDataDSL needs to be allowed in. Ask OpenDataDSL support for the addresses to add.
 
-## Step 3: Send the details to OpenDataDSL
+## Step 3: Enter the details in OpenDataDSL
+
+An administrator of your company in OpenDataDSL (a user with the admin role) enters the vault in the **Custom Infrastructure** extension (**Manage > Custom Infrastructure > Key vault**), tests it and saves it. See [Custom Infrastructure](/docs/extensions/custom-infrastructure/key-vault). The extension also shows the consent link and the commands above, filled in for your vault. If you don't have the extension, send these details to OpenDataDSL support instead:
 
 |**Detail**|**Example**|**Where to find it**|
 |-|-|-|
@@ -103,7 +105,7 @@ If the vault's firewall only allows selected networks, OpenDataDSL needs to be a
 |Entra ID tenant ID|`00000000-0000-0000-0000-000000000000`|**Microsoft Entra ID > Overview**, **Tenant ID**|
 |Access|Read only|The access you chose|
 
-OpenDataDSL tests the connection and switches your tenant to your vault. Only OpenDataDSL administrators can change where a tenant's secrets are kept.
+The vault must be in your own Microsoft Entra tenant, the one your company signs in to OpenDataDSL with: OpenDataDSL refuses any other, so no one can point your company at another company's vault. Only your company's administrators and OpenDataDSL can change where your secrets are kept.
 
 ## Using secrets
 
@@ -125,7 +127,7 @@ A secret that is disabled, not yet valid or expired in your vault can't be read.
 
 ## Removing access
 
-To stop OpenDataDSL using your vault, ask OpenDataDSL support to switch your tenant back to the OpenDataDSL vault, then remove the role assignment or access policy. Secrets that were kept in your vault have to be saved again in OpenDataDSL, with their values, before scripts can use them again.
+To stop OpenDataDSL using your vault, select **Stop using it** on the Key vault page of the Custom Infrastructure extension (or ask OpenDataDSL support), then remove the role assignment or access policy. Secrets that were kept in your vault have to be saved again in OpenDataDSL, with their values, before scripts can use them again.
 
 If you remove the role first, scripts that use secrets fail until access is restored.
 

@@ -1,0 +1,7 @@
+{
+  "label": "Operations Monitor",
+  "link": {
+    "type": "generated-index",
+    "description": "One live timeline of everything that should have happened today and is about to happen: data loaders, smart loaders, dataset deliveries, curve builds, validation and integrations, linked together by what the platform learns."
+  }
+}

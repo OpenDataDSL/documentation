@@ -162,7 +162,7 @@ Where the menu items sit today, so you can choose an `order` between them:
 | Group | Items by `order` |
 |-|-|
 | Data | 5 Tasks (Home), 10 Master Data, 20 Data, 25 Data Explorer, 30 Events, 35 Event Data, 40 Smart Data (portal), 45 Smart Data, 50 GEO Data, 60 Composer, 70 Data Reconciliation |
-| Reports | 10 Reports, 20 Dashboards, 30 Auditing, then pinned dashboards and reports |
+| Reports | 10 Reports, 20 Dashboards, 30 Auditing, 40 Feedback, then pinned dashboards and reports |
 | Monitor | 10 Alerts (portal), 12 Alerts, 15 Validation, 20 Executions, 30 Processes, 40 Process Timeline, 50 Curves, 60 Datasets |
 | Deliver | 10 Data Loaders, 20 Integrations, 30 Export data, 40 Automations, 50 Aggregator, 80 Data Packages, 90 Queues |
 | Build | 10 Scripts (portal), 15 Scripts, 20 Types, 30 Calendars (portal), 35 Calendars, 40 Workflows, 50 Notebooks, 60 Promote |

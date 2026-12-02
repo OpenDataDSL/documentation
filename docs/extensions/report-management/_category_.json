@@ -1,0 +1,7 @@
+{
+  "label": "Report Management",
+  "link": {
+    "type": "generated-index",
+    "description": "Set up, test, schedule and delete your reports, build them for any date, and read the stored reports as their page, their data or JSON."
+  }
+}
