@@ -1,7 +1,6 @@
 ---
 title: The chart board
 description: Chart several curves, curve ondates, tenor histories and timeseries together, line curves up by period or tenor, save boards and save a board as a Composer composition
-description: Chart several curves, curve ondates, tenor histories and timeseries together, line curves up by period or tenor, save boards and save a board as a Composer composition
 slug: /extensions/data-explorer/chart-board
 sidebar_position: 5
 tags: [extension, data explorer, chart, compare, curves, timeseries, themes, tenor, composer, composition, tenor, composer, composition]

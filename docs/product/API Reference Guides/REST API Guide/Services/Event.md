@@ -33,6 +33,10 @@ https://api.opendatadsl.com/api/event
 Events are stored on master data, so you can add and update them by saving the master data record with the events in an event list property (see Examples), or by posting a DataFrame to the event service, which does the same for you.
 :::
 
+:::tip
+The event service is also described in the [OpenAPI specification](../OpenAPI-Specification.mdx), which you can browse and try out in the [API reference](pathname:///api-reference) or import into Postman and other tools.
+:::
+
 ### Query parameters
 
 |**Parameter**|**Example**|**Description**|

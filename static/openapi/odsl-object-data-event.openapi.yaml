@@ -1,0 +1,2090 @@
+openapi: 3.0.3
+info:
+  title: OpenDataDSL Object, Data and Event Services
+  version: "1.0.0"
+  description: |
+    REST API for the OpenDataDSL object (master data), data (timeseries, curves, options) and event services.
+
+    All services share the same conventions:
+
+    * **Release**: every path includes the API release, currently `v1`.
+    * **Sources**: `public` (OpenDataDSL published items, ids start with `#`), `private` (your company's items),
+      `common` (items shared by data providers with subscribing companies) and `all` (read from public and private at once,
+      passing ids with `_id`).
+    * **Ids with `#`** must be URL encoded as `%23` in URLs you write yourself, for example `%23ECB_FX.EURGBP:SPOT`.
+      Swagger UI and most API clients encode path and query values for you, so enter `#ECB_FX.EURGBP:SPOT` there.
+    * **Errors** are returned as an HTTP error status with the reason in the `x-odsl-error` response header, not in the body.
+    * **Paging**: list requests default to 100 items. Check `x-total-count` for the total, or `x-odsl-moredata` on lists that are not counted.
+    * **Response formats**: JSON by default. Use `Accept: text/csv`, `text/tab-separated-values`, `application/xml`,
+      or `text/html` with `_template` for a custom mustache template.
+    * **Long URLs**: for GET requests longer than 2048 characters, send the query parameters in the body with
+      `Content-Type: application/x-www-form-urlencoded`.
+
+    See the full guide at https://doc.opendatadsl.com/docs/api/rest/standards
+  contact:
+    name: OpenDataDSL
+    url: https://www.opendatadsl.com
+externalDocs:
+  description: REST API guide
+  url: https://doc.opendatadsl.com/docs/api/rest/standards
+servers:
+  - url: https://api.opendatadsl.com/api
+    description: Production
+security:
+  - microsoft: [api://opendatadsl/api_user]
+  - bearerAuth: []
+tags:
+  - name: Object
+    description: |
+      Master data records for all public and private data. Objects are versioned. Saving an object that has data
+      properties (timeseries, curves, event lists) also saves those data entities.
+    externalDocs:
+      url: https://doc.opendatadsl.com/docs/api/rest/service/object
+  - name: Data
+    description: |
+      Complex data types such as TimeSeries, Curve and Options. Data is saved through the Object service; this service
+      reads, versions, deletes and runs functions on data items. A data id is `objectid:property`, and a curve adds its
+      curve date, for example `#IPEX.EL.IT.BL.MTE.FWD.CURVE:PRICE:2023-12-12`.
+    externalDocs:
+      url: https://doc.opendatadsl.com/docs/api/rest/service/data
+  - name: Event
+    description: |
+      Events held in event lists on master data. An event list id is `objectid:eventlist` and a single event id is
+      `objectid:eventlist:eventid`. Events can be saved on the master data record or posted to this service as a DataFrame.
+    externalDocs:
+      url: https://doc.opendatadsl.com/docs/api/rest/service/event
+
+paths:
+
+  # ---------------------------------------------------------------- OBJECT
+
+  /object:
+    get:
+      tags: [Object]
+      operationId: getObjectServiceInfo
+      summary: Get the build information for the object service
+      responses:
+        "200":
+          $ref: "#/components/responses/BuildInfo"
+
+  /object/{release}:
+    parameters:
+      - $ref: "#/components/parameters/release"
+      - $ref: "#/components/parameters/environment"
+    post:
+      tags: [Object]
+      operationId: saveObjects
+      summary: Create or update one or more objects in your private repository
+      description: |
+        The body is a single object or an array of objects. All updates in one request are made in a transaction:
+        if one fails, nothing is updated.
+
+        By default the fields of the new object are merged into the stored object, with the new values taking
+        precedence. Pass `_replace=true` to replace the stored object entirely. If the object is a versioned type and
+        it differs from the stored object, the stored object is archived and the new one becomes the current version.
+
+        Data properties on the object (VarTimeSeries, VarCurve, VarEventTimeSeries, VarEventCurve, event lists of
+        VarEvent) are saved with the object.
+      parameters:
+        - $ref: "#/components/parameters/replace"
+        - $ref: "#/components/parameters/reason"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              oneOf:
+                - $ref: "#/components/schemas/Object"
+                - type: array
+                  items:
+                    $ref: "#/components/schemas/Object"
+            examples:
+              single:
+                summary: Save a single object
+                value:
+                  _id: TEST
+                  _type: "#SETTING"
+                  name: TEST
+                  value: 1234
+              multiple:
+                summary: Save several objects in one transaction
+                value:
+                  - _id: TEST1
+                    _type: "#SETTING"
+                    name: TEST1
+                    value: 1
+                  - _id: TEST2
+                    _type: "#SETTING"
+                    name: TEST2
+                    value: 2
+              withEvents:
+                summary: Save an object with an event list
+                value:
+                  _id: EXAMPLE
+                  _type: "#Object"
+                  EVENTS:
+                    - _type: VarEvent
+                      _id: ID_2024-05-30_M01
+                      eventtime: "2024-05-30"
+                      eventstart: "2024-06-01"
+                      eventend: "2024-06-30"
+                      absolute: 2024M06
+                      relative: M01
+                      PRICE: 35.025
+      responses:
+        "200":
+          description: The saved object or objects
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: "#/components/schemas/Object"
+                  - type: array
+                    items:
+                      $ref: "#/components/schemas/Object"
+        "304":
+          $ref: "#/components/responses/NotModified"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+
+  /object/{release}/{source}:
+    parameters:
+      - $ref: "#/components/parameters/release"
+      - $ref: "#/components/parameters/source"
+      - $ref: "#/components/parameters/environment"
+    get:
+      tags: [Object]
+      operationId: listObjects
+      summary: Search, filter and list objects
+      description: |
+        Lists objects in a source. With `_search` the default search fields are `_id`, `name`, `description` and
+        `classification`, and the response includes `_id`, `name`, `description`, `classification` and `geolocation`
+        (add more with `_project`).
+
+        Any other query parameter is treated as a simple filter on a field, for example `currency=EUR` or
+        `value=gt(4)`. Supported simple functions: `range`, `ne`, `in`, `gt`, `gte`, `lt`, `lte`, `regex`, `within`.
+
+        Pass `_type` to filter by object type, or `#type` (`%23type`) to include subtypes.
+        Pass `_profile` to return the named data property (for example `SPOT`) of each matching object instead of the objects.
+
+        In Swagger UI, use `_filter` for field filters; simple filters can only be added to the URL in your own client.
+      parameters:
+        - $ref: "#/components/parameters/search"
+        - $ref: "#/components/parameters/searchinfo"
+        - $ref: "#/components/parameters/filter"
+        - $ref: "#/components/parameters/project"
+        - $ref: "#/components/parameters/sort"
+        - $ref: "#/components/parameters/limit"
+        - $ref: "#/components/parameters/skip"
+        - $ref: "#/components/parameters/count"
+        - $ref: "#/components/parameters/distinct"
+        - $ref: "#/components/parameters/aggregate"
+        - $ref: "#/components/parameters/group"
+        - $ref: "#/components/parameters/collation"
+        - name: _type
+          in: query
+          description: Filter by object type, for example `#Company`
+          schema:
+            type: string
+        - name: _profile
+          in: query
+          description: Return this data property of each matching object (for example `SPOT`) instead of the objects
+          schema:
+            type: string
+        - $ref: "#/components/parameters/range"
+      responses:
+        "200":
+          $ref: "#/components/responses/ObjectList"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+    post:
+      tags: [Object]
+      operationId: saveObjectsToSource
+      summary: Create or update objects in a source, or bulk update with a filter
+      description: |
+        Without `_bulk` this behaves the same as `POST /object/{release}`, saving to the given source.
+
+        With `_bulk=true` and a `_filter`, the body is a MongoDB update document (for example
+        `{"$set": {"category": "Gas"}}`) or an update pipeline (an array) that is applied to every matching object.
+        Add `_upsert=true` to insert an object when nothing matches. Requires full rights to the service and source.
+      parameters:
+        - $ref: "#/components/parameters/replace"
+        - $ref: "#/components/parameters/reason"
+        - $ref: "#/components/parameters/bulk"
+        - $ref: "#/components/parameters/filter"
+        - $ref: "#/components/parameters/upsert"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              oneOf:
+                - $ref: "#/components/schemas/Object"
+                - type: array
+                  items:
+                    $ref: "#/components/schemas/Object"
+                - $ref: "#/components/schemas/BulkUpdate"
+            examples:
+              bulk:
+                summary: Set the category of every private gas object (with _bulk=true and a _filter)
+                value:
+                  $set:
+                    category: Gas
+      responses:
+        "200":
+          description: The saved objects, or the result of the bulk update
+          content:
+            application/json:
+              schema: {}
+        "304":
+          $ref: "#/components/responses/NotModified"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+    delete:
+      tags: [Object]
+      operationId: bulkDeleteObjects
+      summary: Bulk delete or restore objects that match a filter
+      description: |
+        With `_bulk=true` and a `_filter`, deletes every matching object and all its versions; the response is the list
+        of ids deleted. Add `_restore=true` to restore objects deleted by an earlier bulk delete.
+      parameters:
+        - $ref: "#/components/parameters/bulkRequired"
+        - $ref: "#/components/parameters/filterRequired"
+        - $ref: "#/components/parameters/restore"
+        - $ref: "#/components/parameters/reason"
+      responses:
+        "200":
+          $ref: "#/components/responses/IdList"
+        "304":
+          $ref: "#/components/responses/NotModified"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+
+  /object/{release}/all:
+    parameters:
+      - $ref: "#/components/parameters/release"
+      - $ref: "#/components/parameters/environment"
+    get:
+      tags: [Object]
+      operationId: getObjectsFromAll
+      summary: Get several objects from public and private in one call
+      description: |
+        Pass the ids with repeated `_id` parameters or a comma separated list. Ids starting with `#` are read from
+        public, any other id from private. The ids can also be sent as a JSON array in the request body.
+      parameters:
+        - $ref: "#/components/parameters/ids"
+        - $ref: "#/components/parameters/project"
+        - $ref: "#/components/parameters/ignoreMissing"
+        - name: _profile
+          in: query
+          description: Return this data property of each object instead of the objects
+          schema:
+            type: string
+      responses:
+        "200":
+          $ref: "#/components/responses/ObjectList"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /object/{release}/{source}/{key}:
+    parameters:
+      - $ref: "#/components/parameters/release"
+      - $ref: "#/components/parameters/source"
+      - $ref: "#/components/parameters/objectKey"
+      - $ref: "#/components/parameters/environment"
+    get:
+      tags: [Object]
+      operationId: getObject
+      summary: Get a single object
+      parameters:
+        - $ref: "#/components/parameters/project"
+        - name: _profile
+          in: query
+          description: Return the named data property (for example `SPOT`) instead of the object. Data query parameters such as `_range` apply.
+          schema:
+            type: string
+        - $ref: "#/components/parameters/range"
+      responses:
+        "200":
+          description: The object
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Object"
+              example:
+                _id: TESTMERGE
+                _type: "#SETTING"
+                name: TESTMERGE
+                value: 1
+                _oid: TESTMERGE
+                _timestamp: "2021-05-13T12:06:42.136Z"
+                _user: 39c6cccd-d6ea-4ac1-b564-8e4d1e28d75d
+                _tag: []
+                _version: 1
+            text/csv:
+              schema:
+                type: string
+            application/xml:
+              schema:
+                type: string
+        "404":
+          $ref: "#/components/responses/NotFound"
+    put:
+      tags: [Object]
+      operationId: renameObject
+      summary: Rename an object
+      description: |
+        The body holds the new id in `_id`. Fails if an object with the new id already exists. Recorded in the audit
+        trail against both ids.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RenameRequest"
+      responses:
+        "200":
+          description: The renamed object
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Object"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    delete:
+      tags: [Object]
+      operationId: rollbackObject
+      summary: Roll back an object to its previous version
+      description: Deletes the latest version so the previous version becomes current. If it is the only version, the object is deleted.
+      parameters:
+        - $ref: "#/components/parameters/reason"
+      responses:
+        "200":
+          $ref: "#/components/responses/Deleted"
+        "304":
+          $ref: "#/components/responses/NotModified"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /object/{release}/{source}/{key}/*:
+    parameters:
+      - $ref: "#/components/parameters/release"
+      - $ref: "#/components/parameters/source"
+      - $ref: "#/components/parameters/objectKey"
+      - $ref: "#/components/parameters/environment"
+    get:
+      tags: [Object]
+      operationId: listObjectVersions
+      summary: List the versions of an object
+      responses:
+        "200":
+          $ref: "#/components/responses/VersionList"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    delete:
+      tags: [Object]
+      operationId: deleteObjectAllVersions
+      summary: Delete an object and all its versions
+      parameters:
+        - $ref: "#/components/parameters/reason"
+      responses:
+        "200":
+          $ref: "#/components/responses/Deleted"
+        "304":
+          $ref: "#/components/responses/NotModified"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /object/{release}/{source}/{key}/{version}:
+    parameters:
+      - $ref: "#/components/parameters/release"
+      - $ref: "#/components/parameters/source"
+      - $ref: "#/components/parameters/objectKey"
+      - $ref: "#/components/parameters/version"
+      - $ref: "#/components/parameters/environment"
+    get:
+      tags: [Object]
+      operationId: getObjectVersion
+      summary: Get a version of an object by version number or tag
+      parameters:
+        - $ref: "#/components/parameters/project"
+      responses:
+        "200":
+          description: The object version
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Object"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    delete:
+      tags: [Object]
+      operationId: deleteObjectVersion
+      summary: Delete a version of an object, or remove a tag
+      description: |
+        With a version number, deletes that version; deleting the latest version rolls back to the previous one.
+        With a tag name, removes the tag from the version that has it.
+      parameters:
+        - $ref: "#/components/parameters/reason"
+      responses:
+        "200":
+          $ref: "#/components/responses/Deleted"
+        "304":
+          $ref: "#/components/responses/NotModified"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /object/{release}/{source}/{key}/{version}/{tag}:
+    parameters:
+      - $ref: "#/components/parameters/release"
+      - $ref: "#/components/parameters/source"
+      - $ref: "#/components/parameters/objectKey"
+      - $ref: "#/components/parameters/versionNumber"
+      - $ref: "#/components/parameters/tag"
+      - $ref: "#/components/parameters/environment"
+    put:
+      tags: [Object]
+      operationId: tagObjectVersion
+      summary: Tag a version of an object
+      description: A tag is only on one version at a time, so it moves from any other version. The tag can then be used in place of the version number.
+      responses:
+        "200":
+          description: The tagged version
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Object"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  # ---------------------------------------------------------------- DATA
+
+  /data:
+    get:
+      tags: [Data]
+      operationId: getDataServiceInfo
+      summary: Get the build information for the data service
+      responses:
+        "200":
+          $ref: "#/components/responses/BuildInfo"
+
+  /data/{release}:
+    parameters:
+      - $ref: "#/components/parameters/release"
+      - $ref: "#/components/parameters/environment"
+    get:
+      tags: [Data]
+      operationId: listDataSources
+      summary: List the sources you can read
+      description: Returns public, private, and morningstar if you have Morningstar credentials.
+      responses:
+        "200":
+          description: The readable sources
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {}
+
+  /data/{release}/{source}:
+    parameters:
+      - $ref: "#/components/parameters/release"
+      - $ref: "#/components/parameters/dataSource"
+      - $ref: "#/components/parameters/environment"
+    get:
+      tags: [Data]
+      operationId: listData
+      summary: Search, filter and list data items, or run a source level function
+      description: |
+        Lists data items. Use `_filter` (for example `{"_objtype":"#ForeignExchange"}`) with `_range` to read the values
+        of several timeseries at once.
+
+        Simple field filters (any other query parameter, for example `currency=EUR` or `value=gt(4)`) are supported
+        by the API but cannot be entered in Swagger UI; add them to the URL in your own client, or use `_filter`.
+
+        Source level functions (`_function`):
+        * `help-curve`: the functions you can use in a smart curve expression (optional `script`, default `#CurveScript`)
+        * `help-timeseries`: the functions you can use in a smart timeseries expression (optional `script`, default `#TimeSeriesScript`)
+      parameters:
+        - $ref: "#/components/parameters/search"
+        - $ref: "#/components/parameters/filter"
+        - $ref: "#/components/parameters/project"
+        - $ref: "#/components/parameters/sort"
+        - $ref: "#/components/parameters/limit"
+        - $ref: "#/components/parameters/skip"
+        - $ref: "#/components/parameters/count"
+        - $ref: "#/components/parameters/distinct"
+        - $ref: "#/components/parameters/aggregate"
+        - $ref: "#/components/parameters/range"
+        - $ref: "#/components/parameters/currency"
+        - $ref: "#/components/parameters/units"
+        - name: _function
+          in: query
+          schema:
+            type: string
+            enum: [help-curve, help-timeseries]
+        - name: script
+          in: query
+          description: With help-curve or help-timeseries, the script whose functions to list
+          schema:
+            type: string
+      responses:
+        "200":
+          description: A list of data items
+          headers:
+            x-total-count:
+              $ref: "#/components/headers/x-total-count"
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/DataItem"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+    put:
+      tags: [Data]
+      operationId: dataIdentities
+      summary: Read or set the identities (external codes) of data items
+      description: |
+        Requires `_function=identity`. Identities are kept in the `_identity` property by identity provider.
+
+        * `action: GET` with a list of `_id` and, optionally, the identity providers (all if empty). The response has a
+          `data` list with one entry per id holding the identities found and the data type.
+        * `action: PUT` with a `data` list of the data item id and its identities by provider. A provider set to null is removed.
+      parameters:
+        - name: _function
+          in: query
+          required: true
+          schema:
+            type: string
+            enum: [identity]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/IdentityRequest"
+            examples:
+              read:
+                summary: Read identities
+                value:
+                  action: GET
+                  _id: ["NGE.POWER.DE:BASE", "NGE.GAS.TTF:MID"]
+                  identity: [ETRM]
+              write:
+                summary: Set identities
+                value:
+                  action: PUT
+                  data:
+                    - _id: "NGE.POWER.DE:BASE"
+                      ETRM: PWR_DE_BASE
+      responses:
+        "200":
+          description: The identities found or the result of the update
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      additionalProperties: true
+
+  /data/{release}/all:
+    parameters:
+      - $ref: "#/components/parameters/release"
+      - $ref: "#/components/parameters/environment"
+    get:
+      tags: [Data]
+      operationId: getDataFromAll
+      summary: Get several data items from public and private in one call, or convert a list
+      description: |
+        Pass ids with repeated `_id` parameters or a comma separated list. Ids starting with `#` are read from public.
+
+        With `_function=convert`, the ids are a JSON array in the request body and the query parameters (such as
+        `currency` and `units`) are applied to each.
+      parameters:
+        - $ref: "#/components/parameters/ids"
+        - $ref: "#/components/parameters/ignoreMissing"
+        - $ref: "#/components/parameters/range"
+        - $ref: "#/components/parameters/currency"
+        - $ref: "#/components/parameters/units"
+        - name: _function
+          in: query
+          schema:
+            type: string
+            enum: [convert]
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                type: string
+      responses:
+        "200":
+          description: The data items
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/DataItem"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /data/{release}/{source}/{key}:
+    parameters:
+      - $ref: "#/components/parameters/release"
+      - $ref: "#/components/parameters/dataSource"
+      - $ref: "#/components/parameters/dataKey"
+      - $ref: "#/components/parameters/environment"
+    get:
+      tags: [Data]
+      operationId: getData
+      summary: Get a data item, or run a function on it
+      description: |
+        Reads a TimeSeries, Curve, Options or other data item. The id can carry an extra part to read the data in a
+        different way, for example `TEST:CURVE:L` (latest curve), `TEST:CURVE:M01` (tenor timeseries),
+        `TEST:CURVE:2026-10-23:TS` (curve as a timeseries) or `TEST:SPOT:MX` (matrix). See the `key` parameter.
+
+        Item level functions (`_function`):
+        * `list`: the tenors available in a curve
+        * `info`: the data item without its values (an event timeseries adds the start and end of the events)
+        * `dependents`: the smart curves and timeseries that use this item as their base or as an input
+        * `matrix(day|week|month|year[,true])`: convert to a matrix, the optional `true` fills missing timeseries values
+
+        Add `expression` to a curve request to preview a smart curve built on it without saving. The curve in the path
+        is the base curve; `script`, `currency`, `units` and `timezone` can be passed, and other query parameters
+        become properties of the smart curve (a value with a colon references another data item).
+      parameters:
+        - $ref: "#/components/parameters/range"
+        - name: _tenor
+          in: query
+          description: Curve only. Returns the historic timeseries of one tenor, for example `M01`
+          schema:
+            type: string
+        - name: _ondate
+          in: query
+          description: Curve only. The date used with `-ONDATE`, `<ONDATE` and `-ABSOLUTE` ids
+          schema:
+            type: string
+            format: date
+        - name: _run
+          in: query
+          description: Smart data only. Rebuild the smart curve or timeseries instead of reading the stored build
+          schema:
+            type: boolean
+        - name: _function
+          in: query
+          description: "Item level function: list, info, dependents or matrix(period[,fill])"
+          schema:
+            type: string
+        - name: expression
+          in: query
+          description: Curve only. Preview a smart curve with this expression, for example `BASE * 1.1`
+          schema:
+            type: string
+        - name: script
+          in: query
+          description: With expression, the curve script to use
+          schema:
+            type: string
+        - name: timezone
+          in: query
+          description: With expression, the timezone of the smart curve
+          schema:
+            type: string
+        - $ref: "#/components/parameters/currency"
+        - $ref: "#/components/parameters/units"
+        - name: __density
+          in: query
+          description: With unit conversion, overrides the default density of the product
+          schema:
+            type: number
+        - name: __timefactor
+          in: query
+          description: With unit conversion, overrides the time factor used between energy and power units
+          schema:
+            type: number
+        - $ref: "#/components/parameters/template"
+      responses:
+        "200":
+          description: The data item
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DataItem"
+            text/csv:
+              schema:
+                type: string
+            text/tab-separated-values:
+              schema:
+                type: string
+            application/xml:
+              schema:
+                type: string
+            text/html:
+              schema:
+                type: string
+        "404":
+          $ref: "#/components/responses/NotFound"
+    put:
+      tags: [Data]
+      operationId: renameData
+      summary: Rename a data item
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RenameRequest"
+      responses:
+        "200":
+          description: The renamed data item
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DataItem"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    delete:
+      tags: [Data]
+      operationId: rollbackData
+      summary: Roll back a data item to its previous version
+      description: |
+        Deletes the latest version so the previous version becomes current. If it is the only version, the item is deleted.
+      parameters:
+        - $ref: "#/components/parameters/reason"
+      responses:
+        "200":
+          $ref: "#/components/responses/Deleted"
+        "304":
+          $ref: "#/components/responses/NotModified"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /data/{release}/{source}/{key}/*:
+    parameters:
+      - $ref: "#/components/parameters/release"
+      - $ref: "#/components/parameters/dataSource"
+      - $ref: "#/components/parameters/dataKey"
+      - $ref: "#/components/parameters/environment"
+    get:
+      tags: [Data]
+      operationId: listDataVersions
+      summary: List the versions of a data item
+      responses:
+        "200":
+          $ref: "#/components/responses/VersionList"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    delete:
+      tags: [Data]
+      operationId: deleteDataAllVersions
+      summary: Delete a data item and all its versions
+      description: |
+        A smart curve or smart timeseries that other smart items use as their base or as an input cannot be deleted
+        completely: the request fails and the error lists the items that use it. Rolling back is still allowed.
+      parameters:
+        - $ref: "#/components/parameters/reason"
+      responses:
+        "200":
+          $ref: "#/components/responses/Deleted"
+        "304":
+          $ref: "#/components/responses/NotModified"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /data/{release}/{source}/{key}/{version}:
+    parameters:
+      - $ref: "#/components/parameters/release"
+      - $ref: "#/components/parameters/dataSource"
+      - $ref: "#/components/parameters/dataKey"
+      - $ref: "#/components/parameters/version"
+      - $ref: "#/components/parameters/environment"
+    get:
+      tags: [Data]
+      operationId: getDataVersion
+      summary: Get a version of a data item by version number or tag
+      parameters:
+        - $ref: "#/components/parameters/range"
+      responses:
+        "200":
+          description: The data item version
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DataItem"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    delete:
+      tags: [Data]
+      operationId: deleteDataVersion
+      summary: Delete a version of a data item, or remove a tag
+      parameters:
+        - $ref: "#/components/parameters/reason"
+      responses:
+        "200":
+          $ref: "#/components/responses/Deleted"
+        "304":
+          $ref: "#/components/responses/NotModified"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /data/{release}/{source}/{key}/{version}/{tag}:
+    parameters:
+      - $ref: "#/components/parameters/release"
+      - $ref: "#/components/parameters/dataSource"
+      - $ref: "#/components/parameters/dataKey"
+      - $ref: "#/components/parameters/versionNumber"
+      - $ref: "#/components/parameters/tag"
+      - $ref: "#/components/parameters/environment"
+    put:
+      tags: [Data]
+      operationId: tagDataVersion
+      summary: Tag a version of a data item
+      responses:
+        "200":
+          description: The tagged version
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DataItem"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  # ---------------------------------------------------------------- EVENT
+
+  /event:
+    get:
+      tags: [Event]
+      operationId: getEventServiceInfo
+      summary: Get the build information for the event service
+      responses:
+        "200":
+          $ref: "#/components/responses/BuildInfo"
+
+  /event/{release}:
+    parameters:
+      - $ref: "#/components/parameters/release"
+      - $ref: "#/components/parameters/environment"
+    get:
+      tags: [Event]
+      operationId: listEventSources
+      summary: List the sources you can read
+      responses:
+        "200":
+          description: The readable sources
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {}
+
+  /event/{release}/{source}:
+    parameters:
+      - $ref: "#/components/parameters/release"
+      - $ref: "#/components/parameters/dataSource"
+      - $ref: "#/components/parameters/environment"
+    get:
+      tags: [Event]
+      operationId: listEvents
+      summary: List event lists, or events when filtering
+      description: |
+        Without filters, returns the event lists. With `_filter`, `_aggregate` or a simple filter such as
+        `event=EVENT_TEST:ORDERS`, returns events.
+
+        Simple field filters (any other query parameter, for example `currency=EUR` or `value=gt(4)`) are supported
+        by the API but cannot be entered in Swagger UI; add them to the URL in your own client, or use `_filter`.
+      parameters:
+        - $ref: "#/components/parameters/search"
+        - $ref: "#/components/parameters/filter"
+        - $ref: "#/components/parameters/objfilter"
+        - $ref: "#/components/parameters/project"
+        - $ref: "#/components/parameters/sort"
+        - $ref: "#/components/parameters/limit"
+        - $ref: "#/components/parameters/skip"
+        - $ref: "#/components/parameters/eventCount"
+        - $ref: "#/components/parameters/distinct"
+        - $ref: "#/components/parameters/aggregate"
+        - name: event
+          in: query
+          description: Only events in this event list (objectid:eventlist)
+          schema:
+            type: string
+      responses:
+        "200":
+          $ref: "#/components/responses/EventList"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+    post:
+      tags: [Event]
+      operationId: saveEventsFromDataFrame
+      summary: Add or update events from a DataFrame with an event column, or bulk update
+      description: |
+        The DataFrame must include an `event` column holding the `objectid:eventlist` of each row. Each row becomes an
+        event with a property per column. The master data must already exist.
+
+        With `_bulk=true` and a `_filter`, the body is instead a MongoDB update document or pipeline applied to every
+        matching event (add `_upsert=true` to insert when nothing matches).
+      parameters:
+        - $ref: "#/components/parameters/history"
+        - $ref: "#/components/parameters/fast"
+        - $ref: "#/components/parameters/reason"
+        - $ref: "#/components/parameters/bulk"
+        - $ref: "#/components/parameters/filter"
+        - $ref: "#/components/parameters/upsert"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              oneOf:
+                - $ref: "#/components/schemas/DataFrame"
+                - $ref: "#/components/schemas/BulkUpdate"
+            example:
+              columns: [event, _id, eventtime, price, volume]
+              data:
+                - ["NGE.TRADES:FILLS", T1001, "2026-10-23T09:15:00", 42.15, 10]
+                - ["NGE.TRADES:FILLS", T1002, "2026-10-23T09:32:00", 42.40, 5]
+      responses:
+        "200":
+          description: The result of the update
+          content:
+            application/json:
+              schema: {}
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    delete:
+      tags: [Event]
+      operationId: bulkDeleteEvents
+      summary: Bulk delete or restore events that match a filter
+      parameters:
+        - $ref: "#/components/parameters/bulkRequired"
+        - $ref: "#/components/parameters/filterRequired"
+        - $ref: "#/components/parameters/restore"
+        - $ref: "#/components/parameters/reason"
+      responses:
+        "200":
+          $ref: "#/components/responses/IdList"
+        "304":
+          $ref: "#/components/responses/NotModified"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+
+  /event/{release}/{source}/{id}:
+    parameters:
+      - $ref: "#/components/parameters/release"
+      - $ref: "#/components/parameters/dataSource"
+      - $ref: "#/components/parameters/eventId"
+      - $ref: "#/components/parameters/environment"
+    get:
+      tags: [Event]
+      operationId: getEvents
+      summary: Get the events in an event list, a single event, or build a timeseries or curve from them
+      description: |
+        With an event list id (`objectid:eventlist`) returns its events; with an event id (`objectid:eventlist:eventid`)
+        returns that event.
+
+        Functions (`_function`):
+        * `timeseries`: builds a timeseries from the events, using `_tsprop` as the value. Optional `_calendar`,
+          `_range` and `_filter`.
+        * `curve`: builds a curve for the ondate in the id (`objectid:eventlist:YYYY-MM-DD`), using `_vprop` as the
+          value, `_tprop` as the tenor and `_calendar` as the expiry calendar (all required). Optional `_filter`.
+      parameters:
+        - $ref: "#/components/parameters/search"
+        - $ref: "#/components/parameters/filter"
+        - $ref: "#/components/parameters/objfilter"
+        - $ref: "#/components/parameters/project"
+        - $ref: "#/components/parameters/sort"
+        - $ref: "#/components/parameters/limit"
+        - $ref: "#/components/parameters/skip"
+        - $ref: "#/components/parameters/eventCount"
+        - $ref: "#/components/parameters/range"
+        - name: _function
+          in: query
+          schema:
+            type: string
+            enum: [timeseries, curve]
+        - name: _tsprop
+          in: query
+          description: With timeseries, the event property used as the value
+          schema:
+            type: string
+        - name: _vprop
+          in: query
+          description: With curve, the event property used as the value
+          schema:
+            type: string
+        - name: _tprop
+          in: query
+          description: With curve, the event property used as the tenor, for example `relative` or `absolute`
+          schema:
+            type: string
+        - name: _calendar
+          in: query
+          description: With timeseries, the timeseries calendar; with curve, the expiry calendar, for example `#ICE.NBP`
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Events, a single event, or the built timeseries or curve
+          headers:
+            x-total-count:
+              $ref: "#/components/headers/x-total-count"
+            x-odsl-moredata:
+              $ref: "#/components/headers/x-odsl-moredata"
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - type: array
+                    items:
+                      $ref: "#/components/schemas/Event"
+                  - $ref: "#/components/schemas/Event"
+                  - $ref: "#/components/schemas/TimeSeries"
+                  - $ref: "#/components/schemas/Curve"
+            text/csv:
+              schema:
+                type: string
+        "404":
+          $ref: "#/components/responses/NotFound"
+    post:
+      tags: [Event]
+      operationId: saveEventsToList
+      summary: Add or update events in an event list from a DataFrame
+      description: Each row becomes an event in the event list with a property per column. The master data must already exist.
+      parameters:
+        - $ref: "#/components/parameters/history"
+        - $ref: "#/components/parameters/fast"
+        - $ref: "#/components/parameters/reason"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DataFrame"
+            example:
+              columns: [_id, eventtime, price, volume]
+              data:
+                - [T1001, "2026-10-23T09:15:00", 42.15, 10]
+                - [T1002, "2026-10-23T09:32:00", 42.40, 5]
+      responses:
+        "200":
+          description: The result of the update
+          content:
+            application/json:
+              schema: {}
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    put:
+      tags: [Event]
+      operationId: renameEvent
+      summary: Rename an event
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RenameRequest"
+      responses:
+        "200":
+          description: The renamed event
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Event"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+    delete:
+      tags: [Event]
+      operationId: rollbackEvent
+      summary: Roll back an event to its previous version
+      description: If there are no previous versions, the event is deleted.
+      parameters:
+        - $ref: "#/components/parameters/reason"
+      responses:
+        "200":
+          $ref: "#/components/responses/Deleted"
+        "304":
+          $ref: "#/components/responses/NotModified"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /event/{release}/{source}/{id}/*:
+    parameters:
+      - $ref: "#/components/parameters/release"
+      - $ref: "#/components/parameters/dataSource"
+      - $ref: "#/components/parameters/eventId"
+      - $ref: "#/components/parameters/environment"
+    get:
+      tags: [Event]
+      operationId: listEventVersions
+      summary: List the versions of an event
+      responses:
+        "200":
+          $ref: "#/components/responses/VersionList"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    delete:
+      tags: [Event]
+      operationId: deleteEventAllVersions
+      summary: Delete an event and all its versions
+      parameters:
+        - $ref: "#/components/parameters/reason"
+      responses:
+        "200":
+          $ref: "#/components/responses/Deleted"
+        "304":
+          $ref: "#/components/responses/NotModified"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /event/{release}/{source}/{id}/{version}:
+    parameters:
+      - $ref: "#/components/parameters/release"
+      - $ref: "#/components/parameters/dataSource"
+      - $ref: "#/components/parameters/eventId"
+      - $ref: "#/components/parameters/version"
+      - $ref: "#/components/parameters/environment"
+    get:
+      tags: [Event]
+      operationId: getEventVersion
+      summary: Get a version of an event by version number or tag
+      responses:
+        "200":
+          description: The event version
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Event"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    delete:
+      tags: [Event]
+      operationId: deleteEventVersion
+      summary: Delete a version of an event, or remove a tag
+      parameters:
+        - $ref: "#/components/parameters/reason"
+      responses:
+        "200":
+          $ref: "#/components/responses/Deleted"
+        "304":
+          $ref: "#/components/responses/NotModified"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /event/{release}/{source}/{id}/{version}/{tag}:
+    parameters:
+      - $ref: "#/components/parameters/release"
+      - $ref: "#/components/parameters/dataSource"
+      - $ref: "#/components/parameters/eventId"
+      - $ref: "#/components/parameters/versionNumber"
+      - $ref: "#/components/parameters/tag"
+      - $ref: "#/components/parameters/environment"
+    put:
+      tags: [Event]
+      operationId: tagEventVersion
+      summary: Tag a version of an event
+      responses:
+        "200":
+          description: The tagged version
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Event"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+components:
+
+  securitySchemes:
+    microsoft:
+      type: oauth2
+      description: Sign in with your Microsoft work account, the same login as the OpenDataDSL portal
+      flows:
+        authorizationCode:
+          authorizationUrl: https://login.microsoftonline.com/common/oauth2/v2.0/authorize
+          tokenUrl: https://login.microsoftonline.com/common/oauth2/v2.0/token
+          scopes:
+            api://opendatadsl/api_user: Use the OpenDataDSL API as you
+            openid: Sign you in
+            profile: Read your basic profile
+            offline_access: Keep you signed in
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: 'An ID token, access token or API key, sent as `Authorization: Bearer <token>`'
+
+  headers:
+    x-total-count:
+      description: The total number of items matching a list request, or -2 when the list was not counted
+      schema:
+        type: integer
+    x-odsl-moredata:
+      description: true when a list that was not counted has more items than the page holds
+      schema:
+        type: boolean
+    x-odsl-error:
+      description: The reason the request failed, for example `[6032] Body must be a ReportConfiguration`
+      schema:
+        type: string
+    x-odsl-invocationid:
+      description: The unique id of this request, useful when reporting a problem to support
+      schema:
+        type: string
+    x-odsl-resultaction:
+      description: What the request did, for example list, read, update, delete, tag, rename, function or none
+      schema:
+        type: string
+
+  parameters:
+    release:
+      name: release
+      in: path
+      required: true
+      description: The API release
+      schema:
+        type: string
+        enum: [v1]
+        default: v1
+    source:
+      name: source
+      in: path
+      required: true
+      description: The source to read from or write to
+      schema:
+        type: string
+        enum: [public, private, common]
+    dataSource:
+      name: source
+      in: path
+      required: true
+      description: The source to read from or write to
+      schema:
+        type: string
+        enum: [public, private, common]
+    objectKey:
+      name: key
+      in: path
+      required: true
+      description: The object id, for example `#ECB_FX.EURGBP`. Tools that build the URL for you (Swagger UI, Postman path variables) encode it; in a URL you write yourself, encode `#` as `%23`
+      schema:
+        type: string
+      example: TEST
+    dataKey:
+      name: key
+      in: path
+      required: true
+      description: |
+        The data id: `objectid:property`, with a curve date for curves, for example `#ECB_FX.EURGBP:SPOT`.
+        Tools that build the URL for you encode it; in a URL you write yourself, encode `#` as `%23`.
+        Optional suffixes:
+        * `curve:L` latest curve, `curve:L-n` n dates before the latest
+        * `curve:-date` the curve for the date or the latest before it, `curve:<date` the latest before the date
+        * `curve:tenor` timeseries of one tenor (for example `:M01`)
+        * `curve:date:TS` curve as a timeseries of delivery periods, `curve:date:MX` or `timeseries:MX` as a matrix
+        * `curve:-ONDATE`, `curve:<ONDATE`, `curve:-ABSOLUTE` with `_ondate`
+        * `options:date`, `options:L`, `options:tenor:strike:C|P[:column]`
+      schema:
+        type: string
+      examples:
+        timeseries:
+          value: "#ECB_FX.EURGBP:SPOT"
+        curve:
+          value: "#IPEX.EL.IT.BL.MTE.FWD.CURVE:PRICE:2023-12-12"
+        latestCurve:
+          value: "TEST:CURVE:L"
+        tenor:
+          value: "TEST:CURVE:M01"
+        option:
+          value: "NGE.EUA:OPTIONS:2026M09:85:C:OPTION_VOLATILITY"
+    eventId:
+      name: id
+      in: path
+      required: true
+      description: An event list id (`objectid:eventlist`), an event id (`objectid:eventlist:eventid`), or for the curve function `objectid:eventlist:YYYY-MM-DD`
+      schema:
+        type: string
+      examples:
+        eventList:
+          value: "EXAMPLE:EVENTS"
+        event:
+          value: "EXAMPLE:EVENTS:ID_2024-05-30_M03"
+    version:
+      name: version
+      in: path
+      required: true
+      description: A version number or a tag name
+      schema:
+        type: string
+      example: "1"
+    versionNumber:
+      name: version
+      in: path
+      required: true
+      description: The version number to tag
+      schema:
+        type: integer
+      example: 3
+    tag:
+      name: tag
+      in: path
+      required: true
+      description: The tag name, for example PROD or FINAL
+      schema:
+        type: string
+      example: PROD
+    environment:
+      name: x-odsl-environment
+      in: header
+      required: false
+      description: The data environment to use, defaults to production
+      schema:
+        type: string
+    ids:
+      name: _id
+      in: query
+      description: The ids to read. Repeat the parameter or pass a comma separated list
+      style: form
+      explode: true
+      schema:
+        type: array
+        items:
+          type: string
+    search:
+      name: _search
+      in: query
+      description: |
+        Search expression. Words are ANDed, `|` for OR, `-` prefix for NOT, `()` to group, `field=term` for a regex
+        match on a field and `field==term` for equality.
+        Example: `(europe|usa) potato -location==belgium`
+      schema:
+        type: string
+    searchinfo:
+      name: _searchinfo
+      in: query
+      description: Autocomplete. Returns `_id` and `name` of items matching the start of the expression
+      schema:
+        type: string
+    filter:
+      name: _filter
+      in: query
+      description: A JSON filter, for example `{"_type":"VarCurve"}`, or a condition expression such as `(currency=EUR or currency=GBP) and unit=MT`
+      schema:
+        type: string
+    filterRequired:
+      name: _filter
+      in: query
+      required: true
+      description: A JSON filter selecting the items
+      schema:
+        type: string
+    objfilter:
+      name: _objfilter
+      in: query
+      description: Only return events whose master data matches this JSON filter, for example `{"region":"NW"}`
+      schema:
+        type: string
+    project:
+      name: _project
+      in: query
+      description: 'Comma separated field names to return, for example `name,description`, or a JSON object with 1 to include and 0 to exclude fields'
+      schema:
+        type: string
+    sort:
+      name: _sort
+      in: query
+      description: 'JSON sort, 1 ascending and -1 descending, for example {"name":1,"_timestamp":-1}'
+      schema:
+        type: string
+    limit:
+      name: _limit
+      in: query
+      description: Page size, or -1 for all items (capped at 100,000 for these services)
+      schema:
+        type: integer
+        default: 100
+    skip:
+      name: _skip
+      in: query
+      description: Number of items to skip
+      schema:
+        type: integer
+        default: 0
+    count:
+      name: _count
+      in: query
+      description: Set to false to skip counting the total, which is faster on large collections
+      schema:
+        type: boolean
+        default: true
+    eventCount:
+      name: _count
+      in: query
+      description: Event lists are not counted by default; `x-odsl-moredata` is true while there are more pages. Pass true for the exact total
+      schema:
+        type: boolean
+        default: false
+    distinct:
+      name: _distinct
+      in: query
+      description: Return the distinct values of this field
+      schema:
+        type: string
+    aggregate:
+      name: _aggregate
+      in: query
+      description: A MongoDB aggregation pipeline as a JSON array
+      schema:
+        type: string
+    group:
+      name: _group
+      in: query
+      description: Restrict the list to the items in a group, by group id or type:category:name
+      schema:
+        type: string
+    collation:
+      name: _collation
+      in: query
+      description: 'A MongoDB collation, for example {"locale":"en","strength":2}'
+      schema:
+        type: string
+    ignoreMissing:
+      name: _ignoreMissing
+      in: query
+      description: Ignore ids that do not exist instead of failing
+      schema:
+        type: boolean
+    range:
+      name: _range
+      in: query
+      description: |
+        TimeSeries range: `last(n)`, `from(date[,timezone])` or `between(date,date[,timezone])`.
+        Dates can be rule dates such as `t-D1h0m0s0`.
+        Example: `last(3)`
+      schema:
+        type: string
+    currency:
+      name: currency
+      in: query
+      description: Convert the timeseries or curve to this currency
+      schema:
+        type: string
+    units:
+      name: units
+      in: query
+      description: Convert the timeseries or curve to these units
+      schema:
+        type: string
+    template:
+      name: _template
+      in: query
+      description: 'With `Accept: text/html`, the mustache template used to render the result'
+      schema:
+        type: string
+    replace:
+      name: _replace
+      in: query
+      description: Replace the stored object with the provided object instead of merging
+      schema:
+        type: boolean
+        default: false
+    reason:
+      name: _reason
+      in: query
+      description: The reason recorded in the audit trail
+      schema:
+        type: string
+    bulk:
+      name: _bulk
+      in: query
+      description: Apply the request to every item that matches `_filter`
+      schema:
+        type: boolean
+    bulkRequired:
+      name: _bulk
+      in: query
+      required: true
+      description: Must be true to delete every item that matches `_filter`
+      schema:
+        type: boolean
+        enum: [true]
+    upsert:
+      name: _upsert
+      in: query
+      description: With a bulk update, insert an item when none matches the filter
+      schema:
+        type: boolean
+    restore:
+      name: _restore
+      in: query
+      description: With a bulk DELETE, restore bulk deleted items that match the filter instead of deleting
+      schema:
+        type: boolean
+    history:
+      name: _history
+      in: query
+      description: Write the events as a history load. Faster, and no automations are triggered
+      schema:
+        type: boolean
+    fast:
+      name: _fast
+      in: query
+      description: Write the events in fast mode
+      schema:
+        type: boolean
+  responses:
+    BuildInfo:
+      description: Build information for the service
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/BuildInfo"
+    ObjectList:
+      description: A page of objects
+      headers:
+        x-total-count:
+          $ref: "#/components/headers/x-total-count"
+      content:
+        application/json:
+          schema:
+            type: array
+            items:
+              $ref: "#/components/schemas/Object"
+        text/csv:
+          schema:
+            type: string
+    EventList:
+      description: A page of event lists or events
+      headers:
+        x-total-count:
+          $ref: "#/components/headers/x-total-count"
+        x-odsl-moredata:
+          $ref: "#/components/headers/x-odsl-moredata"
+      content:
+        application/json:
+          schema:
+            type: array
+            items:
+              $ref: "#/components/schemas/Event"
+    VersionList:
+      description: The versions of the item, latest first
+      content:
+        application/json:
+          schema:
+            type: array
+            items:
+              $ref: "#/components/schemas/VersionInfo"
+    IdList:
+      description: The ids affected
+      content:
+        application/json:
+          schema:
+            type: array
+            items:
+              type: string
+    Deleted:
+      description: The item was deleted or rolled back
+      headers:
+        x-odsl-resultaction:
+          $ref: "#/components/headers/x-odsl-resultaction"
+    NotModified:
+      description: Nothing was changed, for example deleting an item that does not exist
+    BadRequest:
+      description: Invalid request
+      headers:
+        x-odsl-error:
+          $ref: "#/components/headers/x-odsl-error"
+    Unauthorized:
+      description: Missing or invalid token
+      headers:
+        x-odsl-error:
+          $ref: "#/components/headers/x-odsl-error"
+    Forbidden:
+      description: Not allowed by your policies
+      headers:
+        x-odsl-error:
+          $ref: "#/components/headers/x-odsl-error"
+    NotFound:
+      description: The item does not exist
+      headers:
+        x-odsl-error:
+          $ref: "#/components/headers/x-odsl-error"
+
+  schemas:
+
+    BuildInfo:
+      type: object
+      properties:
+        build:
+          type: string
+        commit:
+          type: string
+        date:
+          type: string
+
+    VersionMetadata:
+      type: object
+      description: Standard fields on versioned items
+      properties:
+        _oid:
+          type: string
+          description: The item id. Matches _id on the latest version; archived versions have their own _id
+        _timestamp:
+          type: string
+          format: date-time
+          description: When this version was created
+        _user:
+          type: string
+          description: The user who created this version
+        _tag:
+          type: array
+          items:
+            type: string
+          description: The version tags on this version
+        _version:
+          type: integer
+          description: The version number
+
+    VersionInfo:
+      allOf:
+        - $ref: "#/components/schemas/VersionMetadata"
+        - type: object
+          properties:
+            _id:
+              type: string
+          additionalProperties: true
+
+    Object:
+      description: A master data record. Apart from the fields below, objects are freeform and their properties are defined by their type.
+      allOf:
+        - type: object
+          required: [_id]
+          properties:
+            _id:
+              type: string
+              description: Unique id. Public ids start with `#`
+            _type:
+              type: string
+              description: The object type, for example `#Company` or `#SETTING`
+            name:
+              type: string
+            description:
+              type: string
+            classification:
+              type: string
+            geolocation:
+              type: object
+              additionalProperties: true
+            _identity:
+              type: object
+              additionalProperties: true
+              description: External identities by provider
+          additionalProperties: true
+        - $ref: "#/components/schemas/VersionMetadata"
+
+    RenameRequest:
+      type: object
+      required: [_id]
+      properties:
+        _id:
+          type: string
+          description: The new id
+      example:
+        _id: new-name
+
+    BulkUpdate:
+      description: A MongoDB update document, or an update pipeline (array), used with `_bulk=true`
+      oneOf:
+        - type: object
+          additionalProperties: true
+        - type: array
+          items:
+            type: object
+            additionalProperties: true
+
+    DataItem:
+      description: A data entity, identified by `_type`
+      oneOf:
+        - $ref: "#/components/schemas/TimeSeries"
+        - $ref: "#/components/schemas/Curve"
+        - $ref: "#/components/schemas/Options"
+        - $ref: "#/components/schemas/EventTimeSeries"
+        - $ref: "#/components/schemas/EventCurve"
+        - type: object
+          additionalProperties: true
+
+    DataCommon:
+      type: object
+      properties:
+        _id:
+          type: string
+          description: Unique id (or object id if this is not the latest version)
+        _type:
+          type: string
+        description:
+          type: string
+        currency:
+          type: string
+        units:
+          type: string
+        properties:
+          type: object
+          additionalProperties: true
+          description: Custom dynamic properties
+        _objid:
+          type: string
+          description: The id of the object this belongs to
+        _dataid:
+          type: string
+          description: The data property name in the object
+        _access:
+          type: string
+          description: The data access role this data belongs to
+        _objtype:
+          type: string
+          description: The type of the object this belongs to
+        _identity:
+          type: object
+          additionalProperties: true
+
+    TimeSeries:
+      allOf:
+        - $ref: "#/components/schemas/DataCommon"
+        - $ref: "#/components/schemas/VersionMetadata"
+        - type: object
+          properties:
+            _type:
+              type: string
+              enum: [VarTimeSeries]
+            start:
+              type: string
+              format: date-time
+            calendar:
+              type: string
+              description: The calendar code the timeseries maps to
+            timezone:
+              type: string
+            data:
+              type: array
+              items:
+                $ref: "#/components/schemas/TimeValue"
+
+    TimeValue:
+      type: object
+      properties:
+        time:
+          type: string
+          format: date-time
+        value:
+          oneOf:
+            - type: number
+            - type: string
+        status:
+          $ref: "#/components/schemas/Status"
+
+    Status:
+      type: object
+      description: Each value can be suffixed with `:` and information, for example `FAILED:Failed Spike Check of 5%`
+      properties:
+        quality:
+          type: string
+          description: UNCHECKED, VALID or FAILED
+        source:
+          type: string
+          description: NEW, CHANGED, IMPLIED, FILLED, CONVERTED or CALCULATED
+        reliability:
+          type: string
+          description: UNKNOWN, QUOTED, OBSERVED or UNOBSERVED
+
+    CurveDate:
+      type: object
+      description: See https://doc.opendatadsl.com/docs/odsl/variable/CurveDate
+      additionalProperties: true
+
+    Curve:
+      allOf:
+        - $ref: "#/components/schemas/DataCommon"
+        - $ref: "#/components/schemas/VersionMetadata"
+        - type: object
+          properties:
+            _type:
+              type: string
+              enum: [VarCurve]
+            ondate:
+              $ref: "#/components/schemas/CurveDate"
+            contracts:
+              type: array
+              items:
+                $ref: "#/components/schemas/Contract"
+
+    Contract:
+      type: object
+      properties:
+        tenor:
+          type: string
+          description: The tenor period code
+        value:
+          type: number
+        status:
+          $ref: "#/components/schemas/Status"
+        ondate:
+          $ref: "#/components/schemas/CurveDate"
+        properties:
+          type: object
+          description: Standard properties absolute, relative, expiry, start, end plus any custom properties
+          properties:
+            absolute:
+              type: string
+            relative:
+              type: string
+            expiry:
+              type: string
+              format: date
+            start:
+              type: string
+              format: date
+            end:
+              type: string
+              format: date
+          additionalProperties: true
+
+    Options:
+      allOf:
+        - $ref: "#/components/schemas/DataCommon"
+        - type: object
+          properties:
+            _type:
+              type: string
+              enum: [VarOptions]
+            _subtype:
+              type: string
+              enum: [VarEventOptions]
+            ondate:
+              type: string
+              format: date
+            name:
+              type: string
+            timezone:
+              type: string
+            value:
+              type: string
+              description: The main value column
+            columns:
+              type: array
+              items:
+                type: string
+            tenors:
+              type: array
+              items:
+                $ref: "#/components/schemas/OptionTenor"
+
+    OptionTenor:
+      type: object
+      properties:
+        tenor:
+          type: string
+        absolute:
+          type: string
+        relative:
+          type: string
+        start:
+          type: string
+          format: date
+        end:
+          type: string
+          format: date
+        expiry:
+          type: string
+          format: date
+        strikes:
+          type: array
+          items:
+            type: object
+            properties:
+              strike:
+                type: number
+              call:
+                type: object
+                additionalProperties: true
+              put:
+                type: object
+                additionalProperties: true
+
+    EventTimeSeries:
+      type: object
+      description: A timeseries built dynamically from events
+      required: [_id, _type, event, property]
+      properties:
+        _id:
+          type: string
+        _type:
+          type: string
+          enum: [VarEventTimeSeries]
+        event:
+          type: string
+          description: The event list (objectid:eventlist)
+        property:
+          type: string
+          description: The event property used for the values
+        filter:
+          type: string
+        calendar:
+          type: string
+          default: SPARSE
+        index:
+          type: string
+          description: The date field used for the index
+          default: start
+      additionalProperties: true
+
+    EventCurve:
+      type: object
+      description: A curve built dynamically from events
+      required: [_id, _type, event, property, tenor, calendar]
+      properties:
+        _id:
+          type: string
+        _type:
+          type: string
+          enum: [VarEventCurve]
+        event:
+          type: string
+        property:
+          type: string
+        filter:
+          type: string
+        tenor:
+          type: string
+          description: The event property used as the tenor
+        calendar:
+          type: string
+          description: The expiry calendar
+        holidayCalendar:
+          type: string
+        source:
+          type: string
+        valueTransformation:
+          type: string
+          example: value * 1.1
+        timezone:
+          type: string
+        properties:
+          type: object
+          properties:
+            include:
+              oneOf:
+                - type: string
+                - type: array
+                  items:
+                    type: string
+          additionalProperties: true
+      additionalProperties: true
+
+    Event:
+      description: An event. Freeform apart from the fixed properties below.
+      allOf:
+        - type: object
+          properties:
+            _type:
+              type: string
+              enum: [VarEvent]
+            _id:
+              type: string
+              description: Unique within the event list
+            eventtime:
+              type: string
+              format: date-time
+              description: When the event is recorded
+            eventstart:
+              type: string
+              format: date-time
+              description: When the event starts, defaults to eventtime
+            eventend:
+              type: string
+              format: date-time
+              description: When the event ends, defaults to eventtime
+            absolute:
+              type: string
+              description: Absolute tenor period code, required when building curves
+            relative:
+              type: string
+              description: Relative tenor period code, required when building curves
+          additionalProperties: true
+        - $ref: "#/components/schemas/VersionMetadata"
+
+    DataFrame:
+      type: object
+      required: [columns, data]
+      properties:
+        columns:
+          type: array
+          items:
+            type: string
+        data:
+          type: array
+          description: One array of values per row, in column order
+          items:
+            type: array
+            items: {}
+
+    IdentityRequest:
+      type: object
+      required: [action]
+      properties:
+        action:
+          type: string
+          enum: [GET, PUT]
+        _id:
+          type: array
+          description: With GET, the data ids to read
+          items:
+            type: string
+        identity:
+          type: array
+          description: With GET, the identity providers to read (all if empty)
+          items:
+            type: string
+        data:
+          type: array
+          description: With PUT, the data id and its identities by provider (null removes a provider)
+          items:
+            type: object
+            required: [_id]
+            properties:
+              _id:
+                type: string
+            additionalProperties:
+              type: string
+              nullable: true

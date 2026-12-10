@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OpenDataDSL REST API</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5/swagger-ui.css">
+  <style>
+    html, body { margin: 0; background: #fff; }
+    .swagger-ui .info { margin: 24px 0; }
+    .swagger-ui .info .title { color: #006cb5; }
+    .swagger-ui .btn.authorize { border-color: #006cb5; color: #006cb5; }
+    .swagger-ui .btn.authorize svg { fill: #006cb5; }
+    .swagger-ui .opblock-tag { font-size: 20px; }
+    .odsl-help { max-width: 1460px; margin: 16px auto 0; padding: 12px 20px; box-sizing: border-box;
+      font: 14px/1.5 sans-serif; color: #3b4151; background: #f0f6fb; border-left: 4px solid #006cb5; }
+    .odsl-help code { background: #e1ecf5; padding: 1px 4px; border-radius: 3px; }
+  </style>
+</head>
+<body>
+  <div class="odsl-help">
+    To try a call: click <b>Authorize</b>, tick the scopes under <b>microsoft</b> and click <b>Authorize</b> to sign in with your
+    Microsoft work account (the same login as the portal). You can paste an access token or API key under <b>bearerAuth</b> instead.
+    Then open an operation, click <b>Try it out</b> and <b>Execute</b>. Enter ids as they are, for example
+    <code>#ECB_FX.EURGBP:SPOT</code>: the page encodes them for you. Set <code>x-odsl-environment</code> to use an environment other than production.
+  </div>
+  <div id="swagger-ui"></div>
+  <script src="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5/swagger-ui-bundle.js"></script>
+  <script>
+    window.ui = SwaggerUIBundle({
+      url: 'odsl-object-data-event.openapi.yaml',
+      dom_id: '#swagger-ui',
+      deepLinking: true,
+      persistAuthorization: true,
+      displayRequestDuration: true,
+      docExpansion: 'none',
+      defaultModelsExpandDepth: 0,
+      filter: true,
+      tryItOutEnabled: false,
+      validatorUrl: null,
+      presets: [SwaggerUIBundle.presets.apis],
+      layout: 'BaseLayout',
+      oauth2RedirectUrl: new URL('oauth2-redirect.html', window.location.href).href
+    });
+    // Sign in with the OpenDataDSL portal app registration (Entra ID, multi-tenant)
+    window.ui.initOAuth({
+      clientId: 'd3742f5f-3d4d-4565-a80a-ebdefaab8d08',
+      appName: 'OpenDataDSL API reference',
+      scopes: ['openid', 'profile', 'offline_access', 'api://opendatadsl/api_user'],
+      usePkceWithAuthorizationCodeGrant: true,
+      additionalQueryStringParams: { prompt: 'select_account' }
+    });
+  </script>
+</body>
+</html>

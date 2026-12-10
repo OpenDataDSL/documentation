@@ -30,6 +30,10 @@ The API consists of the following calls:
 |DELETE|\{release\}/\{source\}/\{key\}/\{version\}|v1/private/TEST/1|Delete a version of an object|
 |DELETE|\{release\}/\{source\}/\{key\}/*|v1/private/TEST/*|Fully delete an object, including all versions|
 
+:::tip
+The object service is also described in the [OpenAPI specification](../OpenAPI-Specification.mdx), which you can browse and try out in the [API reference](pathname:///api-reference) or import into Postman and other tools.
+:::
+
 ## Finding Objects
 
 ### Searching for objects

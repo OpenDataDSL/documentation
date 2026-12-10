@@ -63,6 +63,10 @@ Below is a table of the query parameters that are usable with the data REST API
 |__timefactor|Any|__timefactor=24|When used in conjunction with unit conversion, this overrides the time factor used to convert between energy and power units|
 
 
+:::tip
+The data service is also described in the [OpenAPI specification](../OpenAPI-Specification.mdx), which you can browse and try out in the [API reference](pathname:///api-reference) or import into Postman and other tools.
+:::
+
 ## Data ids
 
 A data id is the object id and the data property name, separated by a colon, for example `#ECB_FX.EURGBP:SPOT`. A curve adds its curve date: `#IPEX.EL.IT.BL.MTE.FWD.CURVE:PRICE:2023-12-12`. You can add one more part to the id to read the data in a different way:

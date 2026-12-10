@@ -13,6 +13,10 @@ All the REST remote service resources are accessible through a single URL endpoi
 
 https://api.opendatadsl.com/api
 
+## OpenAPI specification
+
+The object, data and event services are described in an OpenAPI 3.0 (Swagger) specification, see [OpenAPI Specification](./OpenAPI-Specification.mdx). Browse it in the [API reference](pathname:///api-reference) or download it from `https://doc.opendatadsl.com/openapi/odsl-object-data-event.openapi.yaml`.
+
 ## Security
 
 In order to use the REST API, you need to have a valid ID or ACCESS token and pass that as the Authorization header in the following way:
