@@ -1,0 +1,7 @@
+{
+  "label": "Types Manager",
+  "link": {
+    "type": "generated-index",
+    "description": "Create, edit and delete the types of your master data and events, and see each type's hierarchy and the properties it inherits."
+  }
+}
