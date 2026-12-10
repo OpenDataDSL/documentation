@@ -57,6 +57,7 @@ Across the top are the edition you are looking at (with arrows to the one before
 | Composition chart | The chart of a Composer composition, with its colours, line styles and axes | Composition, title, height (mm), data date, caption |
 | Composition table | The table of a composition | Composition, title, rows to show at most, data date, caption |
 | Report | A stored report as its template shows it | Report, title, height (mm), page width (px), data date, caption |
+| Picture | A logo, photo or diagram from the picture library | Picture, title, width (%), alignment, height (mm), fit, caption |
 
 To add a block, drag it from **Add a block** onto an empty cell. Dropping it on a block that is already there puts the new one in a new row underneath. You can also click **Add a block** in an empty cell, or click a kind of block to add it at the end of the selected page.
 
@@ -87,6 +88,21 @@ Click a commentary block to edit it in the panel on the right. The page updates 
 For more room, drag the left edge of the panel to make it wider. With the panel wide, **Split** shows the markdown and how it reads side by side.
 
 ![The panel made wider, with the commentary in Split](/img/extensions/report-publisher/commentary-wide.png)
+
+#### Text colour, size and alignment
+
+Under the editor, **Text colour, size and alignment** changes how the block looks:
+
+| Setting | Choices |
+|-|-|
+| Text colour | Normal, White, Black, Blue, Green, Amber, or your own colour |
+| Heading colour | As the text, one of the same colours, or your own |
+| Size | Normal, Large (for a page title), Very large (for a cover title) |
+| Alignment | Left, Centre, Right |
+
+White, very large text over a dark picture or page colour makes a cover title. A large heading at the top of a page makes a slide title, like `## GERMANY | Baseload up on the week`.
+
+![A cover title: white, very large text over a picture](/img/extensions/report-publisher/pictures-cover.png)
 
 ### Writing the commentary with Fusion AI
 
@@ -121,6 +137,23 @@ Write with Fusion AI shows only when your company has a Fusion AI key, the same 
 
 A report block shows a stored report as its template draws it, made smaller to fit the block. **Page width** is how wide the report is drawn before it is made smaller (900 pixels suits most reports); **Height** is how much of it shows. Click **Fit the height to the report** to make the block as tall as the report.
 
+### Pictures
+
+A picture block shows a logo, a photo or a diagram. Click the block, then **Choose a picture** to open the picture library.
+
+![The picture library](/img/extensions/report-publisher/picture-library.png)
+
+The picture library holds the pictures of every publication, so your logo or cover photo is added once and chosen again wherever you need it. Click a picture to use it. To add pictures, click **Add pictures** or drop picture files onto the library: PNG, JPG and SVG. Photos are kept as JPEG and drawings as PNG (so a logo keeps its transparent background), at most 2400 pixels on the longer side. Adding one picture uses it straight away.
+
+| Setting | What it does |
+|-|-|
+| Width (% of the cell) | How wide the picture is, for example 30 for a logo |
+| Alignment | Left, centre or right in its cell |
+| Height (mm) | Empty: as tall as the picture at its width, in its own shape. With a height, **Fit** shows the picture whole in that space, or fills the space and crops it |
+| Title, Caption | A heading above and markdown under the picture |
+
+To delete a picture from the library, hover over it and click the bin. Any block or page that uses it, including in ready editions, then shows that the picture is missing, so only delete pictures you no longer use.
+
 ---
 
 ## Rows
@@ -150,6 +183,20 @@ A page whose content is taller than the page shows a red bar along its bottom. C
 
 ![A page that is too full](/img/extensions/report-publisher/overflow.png)
 
+### Cover and back pages
+
+Click a page (outside its rows) to see its settings:
+
+| Setting | What it does |
+|-|-|
+| No heading or footer on this page | The publication's heading and footer are left off, for a cover or a back page |
+| Picture behind the page | A picture from the picture library behind the page's blocks: **Fill the page** (cropping what does not fit) or **Show it whole**, and which part to **Keep in view** |
+| Page colour | Navy, Blue, Black, Pale blue or your own colour, where no picture covers the page |
+
+![A cover page: no heading or footer, a picture behind it](/img/extensions/report-publisher/page-picture.png)
+
+To make a cover, tick **No heading or footer on this page**, choose a picture behind it, add your logo as a picture block, and write the title in a commentary block with white, very large text. To move the title down the page, put an empty row above it and give that row a height. A back page can be a page colour with your logo in the middle.
+
 ---
 
 ## The publication's settings
@@ -160,10 +207,10 @@ Click the grey background of the editor to see the publication's own settings:
 |-|-|
 | Name, Description, Category | Shown in the list; the description is also in the email that sends it |
 | This edition | The edition's date, and the date it was copied from |
-| Paper | A4 or Letter |
+| Paper | A4, Letter or Widescreen 16:9 (a slide, 13.33 by 7.5 inches). Choosing Widescreen turns every page to landscape |
 | Margin (mm) | The space around every page |
 | A heading on every page | The title (the name unless you give one), subtitle, logo and data date along the top |
-| Logo | A picture (PNG, JPEG or SVG) kept with the publication |
+| Logo | A picture (PNG, JPEG or SVG) kept with the publication, shown in the heading |
 | A footer on every page | The footer text, for example a disclaimer, and the page numbers |
 
 ---

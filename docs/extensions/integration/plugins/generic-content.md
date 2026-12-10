@@ -217,6 +217,23 @@ Tips:
 
 ---
 
+## Retries
+
+Webhook, OAuth API, Event Grid and Power BI sends can be tried again when they fail. On the group's **Settings** tab, under **Retries**, set:
+
+| Setting | What it does |
+|-|-|
+| **Retries** | How many times a send is tried again, from 0 (no retries, the default) to 10. |
+| **First wait (seconds)** | The wait before the first retry. It doubles each time, up to 600 seconds: 30 seconds and 3 retries wait 30, 60 and 120 seconds. |
+| **Retry on HTTP status** | The answers that are retried: statuses, ranges and classes, such as `429, 502, 503, 504`, `500-599` or `5xx`. |
+| **Retry when there is no answer** | Also retry when the connection is reset, refused or times out. |
+
+With a [response function](/docs/extensions/integration/transform), the function can also ask for a retry from what the answer says, for example an XML status of `BUSY`, by returning `ok: "retry"` with a message. A status in **Retry on HTTP status** is retried without asking the function.
+
+Each retry is in the run log (`Retry 1 of 3 in 30 seconds: HTTP 503 Service Unavailable`). A send that works after retries logs `Sent after 1 retry`. One that still fails fails its items with the last reason, followed by `(after 3 retries)`. The waits make a run longer, so keep them within the process's maximum time.
+
+---
+
 ## Numbers
 
 Values are sent with up to 6 decimal places, the platform default.

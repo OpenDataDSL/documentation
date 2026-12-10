@@ -122,7 +122,14 @@ When the function returns an object that still has the message's `kind` and `val
    - **CSV**: for CSV files, the file with the group's columns.
 
    The last step is shown when the run ends; a step that failed has its tab marked in red. **Copy** puts a step's output on the clipboard.
-3. Paste what the system should get under **Check the result**, on the right, and **Compare**. It is compared with the last step's output: as JSON when both are JSON, whatever the order of the keys, else as text, ignoring line endings and spaces at the ends of lines. The differences are listed by JSON path or by line.
+3. Paste what the system should get under **Check the result**, on the right, choose how to compare, and **Compare**. It is compared with the last step's output:
+   - **Exactly**: as JSON when both are JSON, whatever the order of the keys, else as text, ignoring line endings and spaces at the ends of lines. The differences are listed by JSON path or by line.
+   - **Structure only**: checks the output has the right shape, whatever its values. Use it with an example from the system's documentation, or with yesterday's file, which has the right layout but different prices.
+     - JSON: the same keys in every object, and a list, an object, a number or text where the example has one (`null` goes with any value). A list can have any number of entries; each is checked against the example's entry at the same place, or its first entry.
+     - XML: the same root element, the same attributes on each element, and the same child elements in the same order, with text where the example has text. A repeated element can repeat any number of times. Namespace prefixes can differ when the namespaces are the same.
+     - CSV and other delimited text: the same separator, the same header line, and the same number of fields on every line, however many lines there are.
+
+     The differences are listed by path, such as `/Marks/Mark[2]/Tenor: missing` or `rows[0].price: expected a number, got text`. A difference that repeats in every entry is listed once, with how many more there are like it.
 
 ![Testing a CSV file](/img/extensions/integration/transform-csv-test.png)
 

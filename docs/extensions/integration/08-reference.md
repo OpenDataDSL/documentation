@@ -107,6 +107,7 @@ tags: [extension, integration, reference, plug-in, secrets, troubleshooting]
 | `report` | The report key. |
 | `offset`, `calendar` | The ondate offset in business days, and its calendar. |
 | `curves` | `exact` (the curve for the ondate) or `previous` (the curve for the ondate or the latest one before it). |
+| `timeseries` | The range timeseries are read over: `{range, n, text}`, with `range` one of `all` (the default), `ondate`, `days` (the `n` days up to the ondate), `from` (from `n` days before the ondate), `month` (the ondate's month moved by `n` months) or `custom` (`text`, an ODSL range with `{ondate}`). Read with `_range=`; the run log prints `Timeseries range: ...`. |
 | `settings` | The system's group settings. For the generic plug-ins, `format`, `transformer`, `contentType` and `columns` (the CSV columns, in order) are set on the group's [Transform](/docs/extensions/integration/transform) tab. |
 | `secrets` | Optional: the secret records this group reads instead of the system's, by secret name. Left out when the group uses the system's secrets. |
 | `alerts` | Optional: `raise` (true to raise an alert when items fail or have no data), `severity` and `agent`. |
@@ -116,6 +117,7 @@ tags: [extension, integration, reference, plug-in, secrets, troubleshooting]
 | `corrections` | Optional: `mode` (`send` or `approve`; left out, corrections are off), `lookback` (days, default 62) and `resend` (`all`, or `first` for only the first ondate a value is in). See [Corrections](/docs/extensions/integration/corrections). |
 | `tenors` | Optional, curves and options: the [tenor rules](/docs/extensions/integration/tenors). `types` (each `type`, with `count` and `skip`), `include` and `exclude` (tenor codes), `ahead` (months), `from` and `to` (dates, `yyyy-MM-dd`) and `map` (the name of one of the system's `tenorMaps`). Left out, every contract is sent with its own tenor id. |
 | `function` | Optional, generic plug-ins: the [ODSL function](/docs/extensions/integration/transform#the-odsl-function) each item message goes through: `script` (an ODSL script of category `odsl.integration`) and `name` (a function of it with one parameter). |
+| `retry` | Optional, Webhook, OAuth API, Event Grid and Power BI: `{retries, wait, statuses, ranges, connection}`. A send that fails is tried again up to `retries` times (at most 10), after `wait` seconds, then twice as long each time (at most 600 seconds a wait), when its HTTP status is in `ranges` (`[{from, to}]`, read from `statuses` as typed, such as `429, 500-599, 5xx`), when there was no answer and `connection` is true, or when the group's response function returns `ok: "retry"`. Set on the **Settings** tab. Left out, a failed send fails its items straight away. |
 | `validateItems`, `noValidateItems` | Optional: the ids of the items that differ from the group: always validated, or never. An item in neither list follows `validation`. |
 
 ---
@@ -134,7 +136,7 @@ tags: [extension, integration, reference, plug-in, secrets, troubleshooting]
 }
 ```
 
-The script is the system's runner. The settings are read from the group at the start of every run, so changes on the **Settings** tab apply from the next run without saving the schedule again. **Run now** adds `ondate` to the input. A [history export](/docs/extensions/integration/how-it-works#history-exports) adds `from` and `to` (yyyy-MM-dd, both sent) instead, and optionally `calendar` (default the group's calendar, else `BUSINESS`) and `alerts` (`true` to raise the group's alerts for the dates). It sends at most 400 dates; giving both `ondate` and `from` is refused. To start one with the REST API: `POST process-exec/v1` with `{"name": "INTEGRATION_<GROUP>", "body": {"group": "<GROUP>", "from": "2026-10-01", "to": "2026-10-31"}}`.
+The script is the system's runner. The settings are read from the group at the start of every run, so changes on the **Settings** tab apply from the next run without saving the schedule again. **Run now** adds `ondate` to the input. A [history export](/docs/extensions/integration/how-it-works#history-exports) adds `from` and `to` (yyyy-MM-dd, both sent) instead, and optionally `calendar` (default the group's calendar, else `BUSINESS`) and `alerts` (`true` to raise the group's alerts for the dates). It sends at most 400 dates; giving both `ondate` and `from` is refused. Both add `cells` when you pick part of the group under **Which items** (see [Sending part of a group](/docs/extensions/integration/how-it-works#sending-part-of-a-group)): a list of `{"row": "<value>", "column": "<value>"}`, the values of the report matrix's row and column properties (`(not set)` for items without the property). A side left out is any value, so `{"column": "Intraday"}` is the whole Intraday column; an item is sent when it is in any of the cells. A run whose cells hold none of the group's items sends nothing and ends with `nothing sent for <date>: no item of group <name> is in <cells>`. For example `{"name": "INTEGRATION_<GROUP>", "body": {"group": "<GROUP>", "cells": [{"row": "Poland", "column": "Other"}, {"column": "Intraday"}]}}`. To start one with the REST API: `POST process-exec/v1` with `{"name": "INTEGRATION_<GROUP>", "body": {"group": "<GROUP>", "from": "2026-10-01", "to": "2026-10-31"}}`.
 
 ### Sending items as they change
 
@@ -310,6 +312,8 @@ The Integrations screen takes these view properties: `SYSTEM` (a system id, its 
 
 | Problem | Cause and fix |
 |-|-|
+| A run waits, then says `Retry 1 of 3 in 30 seconds: ...` | The send failed in a way the group's **Retries** cover. When it still fails, the items fail with the last reason and `(after 3 retries)`. The waits make the run longer: if the process stops at its maximum time, set fewer retries or a shorter first wait. |
+| A send fails with `... asks for a retry, but the group has no retries set` | The response function returned `ok: "retry"`. Set **Retries** on the group's **Settings** tab. |
 | A correction is not sent | Check the group's **Corrections** tab. The item must come from a watched dataset (set the data property `correction_dsid` when it is not built from the dataset's events), the corrected ondate must be within the look back, and corrections recorded before corrections were switched on are not sent (use a history export). |
 | A corrections run says `none of the ... items comes from a dataset` | No item has a `dsid` property or a `correction_dsid` data property. Set `correction_dsid` on the items to the dataset they come from. |
 | A monthly correction is sent for weekdays only | The group's calendar is `BUSINESS`. Set its calendar to `DAILY` on the **Settings** tab when the system needs every day. |

@@ -122,7 +122,7 @@ Select **Save** and choose where to store it.
 
 | Field | Example | Notes |
 |-|-|-|
-| **Store in** | `NGE_SPREADS - Northgate spreads` | A smart data area, a record you used before, **A new smart data area**, or **Another master data record...** |
+| **Store in** | `NGE_SPREADS - Northgate spreads` | The base's own master data record (first in the list and chosen for you, unless the base is public), a smart data area, a record you used before, **A new smart data area**, or **Another master data record...**. Here Priya changes the suggestion `NGE.POWER.DE` (the record of the power curve she used as the base) to her spreads area. |
 | **Id on the record** | `CLEAN_SPARK_DE` | Capital letters, digits and underscores. The full id is `NGE_SPREADS:CLEAN_SPARK_DE` |
 
 The status confirms it: `Saved as NGE_SPREADS:CLEAN_SPARK_DE. It is built for each new ondate of its base when its inputs are updated.` From now on the platform builds the spread every evening as soon as the power, gas and carbon curves for the day are in.

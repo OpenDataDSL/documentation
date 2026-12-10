@@ -86,6 +86,8 @@ A calendar has the following methods:
 |-|-|-|
 |getDates(start, end)|Gets a list of dates from this calendar for the supplied date range|List(Date)|
 |getDatesFrom(start, number)|Gets number + 1 list of dates from the supplied start date|List(Date)|
+|getLocalDates(start, end)|Gets a list of dates for a range of local dates in the calendar's timezone, see [Local dates and clock changes](#local-dates-and-clock-changes)|List(Date)|
+|getLocalDates(start, end, timezone)|Gets a list of dates for a range of local dates in the supplied timezone, see [Local dates and clock changes](#local-dates-and-clock-changes)|List(Date)|
 |addDays(Date, int)|Adds the supplied number of days to the supplied date and returns the new date|Date|
 |includes(Date)|Tests to see if the supplied date aligns with this calendar|Scalar(Boolean)|
 |next(Date)|Gets the next date after the supplied date|Date|
@@ -121,3 +123,50 @@ dates = holiday.getDates(first, last)
 
 print dates
 ```
+
+## Local dates and clock changes
+
+Dates in ODSL are stored as UTC instants. `getDates` works in UTC: a date such as `Date("2027-03-26")` is midnight UTC, and the dates it returns print in UTC. In UTC every hour exists, so a list of hours from `getDates` never shows a gap or a repeated hour, even across a clock change.
+
+`getLocalDates` works in local time instead:
+
+* The timezone is the one you supply, otherwise the calendar's own timezone (intraday calendars), otherwise UTC
+* A start or end date without a timezone, such as `Date("2027-03-26")`, is read as a local date or time in that timezone
+* A start or end date that already has a timezone, such as one made with `parse(text, format, timezone)`, is used as it is
+* An end date with no time includes the whole of that local day
+* The dates returned carry the timezone, so they print and format in local time
+
+On a clock change day, the local day has 23 or 25 hours (92 or 100 quarter hours), and the list shows it.
+
+```js
+// Hourly calendar in Amsterdam time
+hourly = IntradayCalendar(1h, DailyCalendar(), [], "Europe/Amsterdam")
+
+// Every hour from 26 to 31 March 2027, local time
+dates = hourly.getLocalDates(Date("2027-03-26"), Date("2027-03-31"))
+
+// 143 hours: 28 March has 23, going from 01:00 to 03:00
+print dates.size
+
+for d in dates
+    print format(d, "yyyy-MM-dd HH:mm")
+next
+```
+
+The same range in another timezone, using a calendar that has none of its own:
+
+```js
+hourly = IntradayCalendar(1h)
+dates = hourly.getLocalDates(Date("2027-10-31"), Date("2027-10-31"), "Europe/London")
+
+// 25 hours: 01:00 happens twice
+print dates.size
+```
+
+:::tip
+A date at local midnight prints as the date only (for example `2027-03-26`), as other midnight dates do. Use `format(d, "yyyy-MM-dd HH:mm")` to show the time as well.
+:::
+
+:::note
+When you apply values to the dates of a clock change day, match them by position or by the local time from `format`, not by a fixed 24 hours per day. `daylightSavings(date, timezone)` returns -1 on the day the clocks go forward, 1 on the day they go back and 0 on other days.
+:::

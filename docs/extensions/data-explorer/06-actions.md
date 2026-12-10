@@ -81,6 +81,8 @@ The automation runs as you (saving it makes you its owner). For test runs and th
 
 To start a new master data record from an existing one, open the record and choose **More > Clone**. Type the id of the new record and choose **Clone**.
 
+![Cloning the TTF gas hub record as NGE.GAS.ZTP](/img/extensions/data-explorer/record-clone.png)
+
 - The clone is always saved in your **private** master data.
 - For a public record, the suggested id is the same id without the `#`.
 - Only the record's properties (name, tags, its fields and its type) are copied. Its data (curves, timeseries, event lists and the like) is not: the dialog lists what it leaves out.

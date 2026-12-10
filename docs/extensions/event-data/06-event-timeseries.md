@@ -28,6 +28,7 @@ Open the list and select the **Event timeseries** tab, then **New**.
 | **Timezone** | `Europe/Berlin` | |
 | **Currency** and **Units** | `MW` | |
 | **Only events where** | `{"site": "Nordsee West"}` | A JSON filter on the events: here, one farm's readings. |
+| **Properties** | `region` (Text) `NW` | Optional: the item's own properties, each with a name, a type (Text, Number, True / false or JSON) and a value. **Add a property** adds one and the cross removes one. When you save, the stored item gets exactly these properties: a removed property is removed from it too. Properties such as references are shown as JSON. The ODSL card does not include them. |
 
 ---
 

@@ -31,21 +31,25 @@ A curve opens on the **Curve** tab with its latest curve compared with the previ
 | Control | What it does |
 |-|-|
 | **Ondate** | **Latest**, or one of the last 90 ondates |
-| **Or a date** | Any date: the curve on that date, or the last one before it |
-| **Compare with** | **Nothing**, **The previous curve** (the last curve before this one, so Friday for a Monday), or another ondate |
+| **Compare with** | **Nothing**, **The previous curve** (the last curve before this one, so Friday for a Monday), or **Other ondates** |
+| **Add an ondate** | With **Other ondates**: add as many ondates to compare with as you like. Each one is shown as a chip under the controls; select a chip to stop comparing with it. One ondate is drawn grey and dashed; with several, each curve has its own colour |
 | **Line up by** | When comparing: **Delivery period** (the same month with the same month) or **Tenor** (`M01` with `M01`, even when it was a different month on the other ondate) |
 | **Style** | How each curve is drawn: **Periods** (a flat line over each delivery period), **Line**, **Column**, **Area** or **Points** |
 | **Covered periods** | Untick to hide quarters and years whose months are all shown |
 | **CSV** | The grid below the chart as a CSV file |
 | **Copy table** | The grid, to paste into Excel: each value lands in its own cell |
 
-Contracts are drawn over their delivery periods, so months, quarters and years line up on one date axis: the shorter periods are on top and the longer ones thinner and lighter behind them. Periods of a week or less get a marker. Intraday and gas periods are shown in the curve's timezone. The grid lists every contract by period type, with its start, end and length, and a column per curve. Values implied from another tenor (for example months shaped from a quarter) are in italics.
+Contracts are drawn over their delivery periods, so months, quarters and years line up on one date axis: the shorter periods are on top and the longer ones thinner and lighter behind them. Periods of a week or less get a marker. Intraday and gas periods are shown in the curve's timezone. The grid lists every contract by period type, with its start, end and length, and a column per curve. Each curve's column heading is filled with its colour on the chart, with the name on one line and the ondate under it (marked **previous** for the previous curve). The headings stay at the top while you scroll through the contracts, in the grid and in **What changed**. Values implied from another tenor (for example months shaped from a quarter) are in italics.
 
 ### What changed
 
-When the curve is compared with another, **What changed** below it shows how many contracts were compared, how many went up and down, the average change and the biggest move, a chart of the change of each contract (**Change** or **%**), and a table with both values, the change and the change in percent. Contracts that are new or gone are marked. **CSV** downloads the table and **Copy table** copies it, to paste into Excel.
+When the curve is compared with one other curve (the previous curve, or one other ondate), **What changed** below it shows how many contracts were compared, how many went up and down, the average change and the biggest move, a chart of the change of each contract (**Change** or **%**), and a table with both values, the change and the change in percent. Contracts that are new or gone are marked. **CSV** downloads the table and **Copy table** copies it, to paste into Excel.
 
 ![What changed in the German power base curve](/img/extensions/data-explorer/changes.png)
+
+When you compare with more than one ondate, **What changed** is not shown: the chart and the grid have a column for each curve instead.
+
+![The German power base curve compared with three earlier ondates](/img/extensions/data-explorer/curve-compare.png)
 
 ### Lining up by tenor
 
@@ -75,7 +79,21 @@ A curve series is a curve whose ondates each hold values at delivery times (hour
 
 ## Timeseries
 
-A timeseries opens on **Chart**, with its values over the last year and the table below. Choose **1M** to **5Y**, **All**, or **Dates** for a range of your own, and how it is drawn: **Line**, **Column**, **Area**, **Steps** or **Points**. **CSV** downloads the values and **Copy table** copies them, to paste into Excel.
+A timeseries opens on **Chart**, with its values over the last year and the table below. Choose **1M** to **5Y**, **All**, or **Dates** for a range of your own, and how it is drawn: **Line**, **Column**, **Area**, **Steps** or **Points**. The table's heading, filled with the line's colour, stays at the top while you scroll through the values. **CSV** downloads the values and **Copy table** copies them, to paste into Excel.
+
+#### Scaling to another calendar
+
+The calendar list beside **Style** shows the values on another calendar, scaled by the platform as it reads them, without changing what is stored. **As stored** (the default) names the series' own calendar, for example *As stored (QUARTERHOURLY)*. Once you choose a calendar, two more lists appear beside it for the observed setting and the distribution.
+
+| Control | What it does |
+|-|-|
+| **Calendar** (As stored) | **Suggested** calendars suit the series' own: daily, weekly and monthly for intraday data, weekly, monthly and yearly for daily data, and so on. **Other calendars** has the rest of the standard calendars (hourly, business days, gas days and the finer intraday ones). **Another calendar...** takes any calendar id, with the calendars you can see offered as you type |
+| **Observed** | How the values in each new period become one: **Beginning**, **End**, **Averaged**, **Summed**, **High**, **Low**, **Delta** or **None**. It starts as the series' own observed setting |
+| **Distribution** | How a value is spread when scaling to a shorter calendar (monthly to daily, say): **Constant**, **Linear**, **Cubic** or **None**; **Default distribution** uses the platform's setting |
+
+A note under the controls says what was scaled and how many values came back. The chart, the table, **CSV** and **Copy table** show the scaled values, and the column heading says the calendar and observed setting. **Add to the board** adds the series as stored. A curve tenor opened as a timeseries is read differently by the platform and is not scaled: the note says so.
+
+![OMIE quarter hour prices scaled to daily averages](/img/extensions/data-explorer/timeseries-scaled.png)
 
 A tenor of a curve kept in a group (see [Groups](/docs/extensions/data-explorer/finding-data#groups)) opens here too, with its value on each ondate. Its header says which curve it comes from.
 

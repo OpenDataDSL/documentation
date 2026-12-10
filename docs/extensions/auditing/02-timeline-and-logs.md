@@ -18,11 +18,11 @@ At Northgate Energy, Priya Shah gets a message from the gas desk that the TTF se
 
 ![The problems of the last 24 hours on the Timeline](/img/extensions/auditing/timeline-problems.png)
 
-Six problems over three minutes this morning tell the story: the process `LOAD_ICE_ENDEX_SETTLEMENTS` failed, its script timed out reading two files, the email automation on the dataset failed, the delivery of `ICE.ENDEX.TTF` is partial, and two alerts were raised.
+Six problems over three minutes this morning tell the story: the process `LOAD_ICE_ENDEX_SETTLEMENTS` failed, its script timed out reading two files, the email automation on the dataset failed, and two alerts were raised.
 
 | Column | What it shows |
 |-|-|
-| **When** | When it happened, in your time zone. A dataset delivery shows when it loaded (or last tried), with its ondate underneath |
+| **When** | When it happened, in your time zone |
 | **Log** | Which log the record comes from |
 | **Status** | The record's status: red for problems, amber for warnings and work in progress, green for success |
 | **What happened** | A one line summary, with the message or error underneath |
@@ -34,7 +34,7 @@ Problems have a red bar on the left.
 
 ### Reading further back
 
-Each log is read in pages of 50, newest first. The list only goes back as far as every log has been read, so nothing in between can be missing. When there are older records, the line above the table says how far back it shows and which logs have more: select **Load older**.
+Each log is read in pages of 50, newest first. The list only goes back as far as every log has been read, so nothing in between can be missing. The table scrolls inside its card with its headings fixed. Scroll to the bottom and older records are read and added; the last row says whether there are more. The line above the table says how far back it shows and which logs have more. At most 3,000 records are shown: for older ones, narrow the time window or the filters.
 
 ### Filtering and exporting
 
@@ -67,12 +67,13 @@ The extra columns for each log:
 | Log | Extra columns |
 |-|-|
 | Process runs | Trigger, how long it took |
+| Integration runs | Trigger, how long it took |
 | Schedules fired | When it was due, how late it fired |
 | Script runs | Function, trigger |
 | Automations | Target, automation id |
 | Queue messages | Queue, size |
 | Changes | Source, number of fields changed |
-| Dataset deliveries | Score, quality and critical check status |
+| Dataset events | Ondate, the delivery status after it, who (for a delivery marked by hand) |
 | Alerts | Severity, who it is with, when it closed |
 | Fusion AI runs | Tokens, current step |
 | API requests | Duration, response size, application |

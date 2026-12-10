@@ -103,7 +103,25 @@ Every group also has these settings, whatever the system:
 | **Ondate offset (business days)** | `0` | The date sent, counted from the day the run starts. `-1` sends the previous business day, for a run early in the morning. |
 | **Calendar for the offset** | `BUSINESS` | The calendar the offset is counted on. |
 | **Curves** | **The curve for the ondate** | Or **The curve for the ondate, or the latest one before it**, which sends the last curve there is when today's is missing. |
+| **Timeseries** | **The whole timeseries** | The values of each timeseries that are sent. See [Sending part of a timeseries](#sending-part-of-a-timeseries). |
 | **Validation gate** | **All data** | Or **Only validated data**: an item is only sent when its data has passed validation. Each item can follow the group or not, on the **Items** tab. See [The validation gate](/docs/extensions/integration/validation-gate). |
+
+### Sending part of a timeseries
+
+By default every value of a timeseries is sent on every run. To send only some of them, choose under **Timeseries** on the group's **Settings** tab:
+
+| Choice | What is sent, for an ondate of 2026-12-08 |
+|-|-|
+| **The whole timeseries** | Every value |
+| **The ondate only** | The values on 2026-12-08 |
+| **The last days, up to the ondate** | With **Days** 5: 2026-12-04 to 2026-12-08 |
+| **From some days before the ondate** | With **Days before the ondate** 30: 2026-11-08 to the latest value |
+| **A month** | With **Months from the ondate's month** 0: December 2026; -1: November 2026; 1: January 2027 |
+| **A range of my own** | Any ODSL range, with `{ondate}` for the run's ondate: a date, `from(date)`, `between(date, date)`, `within(date)` or `last(n)`. For example `between({ondate}, 2030-12-31)` |
+
+Under the choice, the screen shows the range it reads for today's ondate. The range moves with the ondate, so a [history export](#history-exports) sends each date's own range, and so does a run for an earlier ondate.
+
+Only those values are read from the platform, so a long timeseries is also quicker to send. A timeseries with no values in the range shows as **missing** in the report (or **not available** when the item is marked as not available every day). Curves and options are not affected. **Test the transformation** on the **Transform** tab reads the timeseries over the same range.
 
 ### Removing a group from a system
 
@@ -150,7 +168,7 @@ Each group runs as a process on the platform: on the schedule you give it, when 
 1. Reads the group and its system, and checks that the group is set up for the system and that the system sends with this plug-in or ODSL.
 2. Works out the date to send: the run date moved by the ondate offset, or the date you chose for **Run now**.
 3. Reads the system's secrets, and stops if a required one is not set. Then it lets the system get ready, for example by signing in.
-4. Reads each item in the group: a curve for the date, or the whole timeseries, with its identities and data properties.
+4. Reads each item in the group: a curve for the date, or the timeseries (whole, or over the group's **Timeseries** range), with its identities and data properties.
 5. With the validation gate on for an item, checks that its data has passed validation, and holds it back when it has not.
 6. Hands each item that has data to the system's ODSL, which turns it into the system's format and sends it.
 7. Lets the system finish, for example by sending one message for the whole group.
@@ -173,6 +191,23 @@ A run sends what it has. One late curve does not hold back the others: the four 
 :::
 
 ---
+
+## Sending part of a group
+
+**Run now** and a history export send the whole group unless you pick some of its items by the report's matrix. This is how to send again only the items of one category, say `category Intraday`, or of one cell, such as `location Poland` and `category Other`, without sending the rest of the group.
+
+On the group's **Schedule and runs** tab, **Which items** shows the group's items in the report's matrix: a row for each value of the matrix's row property, a column for each value of its column property, and in each cell the number of the group's items that have those values.
+
+1. Click the cells to send. Click a cell again to leave it out.
+2. To send a whole row or column, click its heading, for example **Intraday** for every location's intraday items. Click it again to leave the line out.
+3. The line under the matrix says what will be sent, for example `Sends only 4 of 12 items: location Poland and category Other.` **Whole group** clears the choice.
+4. Select **Run now**, or run a history export: both send only the items in the cells you picked.
+
+A run of part of a group is merged into the day's report like any other: the items it sends replace their own rows, and the group's other items keep what the report said for them. The group's alert is judged by all of the group's rows for the day, so sending one cell again does not close the alert of an item in another cell that failed. The run's message names the cells, for example `Molecule: 4 of 4 items sent for 2026-12-02 (only location Poland and category Other)`.
+
+The cells pick items by their data properties when the run starts, as the report does. A whole row or column takes every item with that value, including any given that value since the screen was opened. A cell with no items cannot be picked. The choice is not saved: it is cleared when you leave the tab, and scheduled runs always send the whole group.
+
+When the report has no matrix, **Which items** says so: set the matrix's row and column properties on the [Report](/docs/extensions/integration/report) tab first. A matrix with only a row or only a column property works the same way, with a single line of cells.
 
 ## History exports
 

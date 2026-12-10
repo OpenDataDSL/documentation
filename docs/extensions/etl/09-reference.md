@@ -141,6 +141,7 @@ Each stored report has `loader`, `name`, `target`, `last` (the latest run) and `
 | **The secret ... could not be read** | Set its value on the Extract step (**Set the value**), or check the secret record name. |
 | **uses ..., which is not a variable or a secret** | Add the variable or secret, or correct the name in the URL or headers. |
 | **Server returned HTTP response code: 403** | The site refused the request although the file opens in a browser. It may need a header, such as an API key, in **Request headers**, or it may not allow automated downloads: check the site's terms, and ask the site for access or for a data feed. |
+| **Could not read ... SocketException : Connection reset** or **ConnectException : Connection timed out** (web page) | The site dropped the connection, which some sites do to the platform's servers now and then although the page opens in a browser and in the preview. Tick **Older site compatibility (TLS 1.2)** in the table settings, and schedule a second run 15 to 30 minutes after the first so a dropped connection is tried again. |
 | **No table rows found at ...** | The page has changed: choose the table again. |
 | **This platform does not have the ETL service (etl/v1) deployed yet** | The platform version in use has no `etl` service route, so the page cannot be shown. Type the table selector, or ask your administrator to update the platform. |
 | **Could not read the list of documents** | The custom collection `etl_loader_docs` could not be read: try again, or check you can read the object service. |

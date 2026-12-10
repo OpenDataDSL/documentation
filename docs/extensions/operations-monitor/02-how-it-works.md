@@ -18,7 +18,7 @@ The Operations Monitor brings together records the platform already keeps about 
 |-|-|-|
 | **Processes** | Your processes, their schedules and their runs, including data loaders built with the [Data Loaders](/docs/extensions/etl/overview) extension (`ETL_<CODE>`) and processes you run by hand | One scheduled run, or one run nothing scheduled |
 | **Smart loaders** | The smart loaders of your dataset feeds, and of the shared feeds your datasets come from, run by the platform's scheduler | One loader on one ondate, with its attempts |
-| **Datasets** | The datasets you monitor: when each delivery is expected and when it was actually loaded | One delivery (dataset and ondate) |
+| **Datasets** | The datasets you monitor: when each delivery is expected and when it was actually loaded. Inactive and discontinued datasets (see the [Dataset Manager](/docs/extensions/dataset-manager/how-it-works#active-inactive-and-discontinued)) are left out | One delivery (dataset and ondate). A monthly, quarterly or yearly dataset has one delivery a period, dated the first day of the period its data is for |
 | **Curves and series** | Curve builds, and smart and event curves | One build (curve and ondate) |
 | **Validation** | The [Validation](/docs/extensions/validation/overview) records of your curves and timeseries | The validation of one curve or series on one ondate |
 | **Integrations** | The groups sent by the [Integration](/docs/extensions/integration/overview) extension (`INTEGRATION_<GROUP>`) | One run |
@@ -75,7 +75,7 @@ As things happen, each item also gets a **now looks like** time: the time it wil
 | **Failed** | A run, build or validation failed |
 | **Running** | Started and not finished; a dataset partly loaded |
 | **Held up** | Expected more than 10 minutes ago and not done, but only because something before it is not done yet |
-| **Late** | Expected more than 10 minutes ago, not done, and nothing before it is holding it up. A dataset the platform has marked late is always late |
+| **Late** | Expected more than 10 minutes ago, not done, and nothing before it is holding it up. A dataset is late at its own late time (set on the dataset or its feed), and a dataset the platform has marked late is always late |
 | **Missed** | A scheduled run that had not started 30 minutes after its time |
 | **Due** | Expected in the next hour |
 | **Expected** | Expected later in the window |

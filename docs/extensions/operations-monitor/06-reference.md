@@ -51,7 +51,7 @@ The timeline answers with:
 | `data:ID` | A curve or series, for example `data:NGE_GAS_TTF:MID` |
 | `validation:ID` | The validation of a curve or series, for example `validation:NGE_GAS_TTF:MID` |
 
-`expectedBy` is `cron` (the schedule), `learned` (learned start time), `feed` (smart loader start), `delivery` (dataset expected time) or `upstream` (what leads to it). States are described in [How it works](/docs/extensions/operations-monitor/how-it-works#states).
+`expectedBy` is `cron` (the schedule), `learned` (learned start time), `feed` (smart loader start), `delivery` (dataset expected time), `late` (the late time of a dataset delivery from an earlier ondate, such as a monthly one) or `upstream` (what leads to it). Dataset items also have `lateAt` and `missingAt`, the late and missing times from the dataset's schedule. States are described in [How it works](/docs/extensions/operations-monitor/how-it-works#states).
 
 ---
 

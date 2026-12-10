@@ -93,19 +93,20 @@ Composer keeps a record of the template a composition was created from, and the 
 
 ## The gallery
 
-The **Gallery** tab, the first tab in Composer, shows the compositions of one analytics area as cards. Each card shows the chart of the composition's latest build, with its indicators. A composition that has not been built yet shows a preview, calculated when you open the gallery.
+The **Gallery** tab, the first tab in Composer, shows the compositions of one analytics area as cards. Each card shows the chart or the table of the composition's latest build. A composition that has not been built yet shows a preview, calculated when you open the gallery.
 
 ![The gallery of an analytics area](/img/extensions/composer/composer-gallery.png)
 
 - Choose the **analytics area** to show. Its description is shown under the filters. Select the pencil beside the area to change its name and description.
 - Choose **Everyone's** compositions, or **Mine** for only the ones you own (the owner in the composition's meta data).
 - Choose the **Card width**: 25%, 33%, 50% or 100% of the page. Each card also has its own width, so you can make one chart wide and keep the others small.
+- Select the table or chart button at the top right of a card to switch it between its chart and its table. A [table of values](tables-of-values) shows as a table to start with, and so does a composition set to show the table only; the others show their chart. A dated table shows the newest date at the top. Each card remembers its choice.
 - Drag a card by its grip, at the top left, to move it. Drop it on the left half of another card to put it before that card, or on the right half to put it after. **Reset order** puts the cards back in name order.
 - Select **Refresh** to show the latest builds.
-- Select **Save as dashboard** to save the cards, in the same order and widths, as a dashboard in the portal. Choose its name, whether each widget shows the chart only, the chart and the table, or the composition's own layout, and whether to share it. Each widget shows the latest build of its composition, with the composition's name as the widget's title. Saving again under the same name updates that dashboard. The dashboard's **Description** starts as the analytics area's description, and you can change it before saving. Tick **Pin it to the Reports menu** to add the dashboard to the pinned dashboards in the portal's Reports menu; it shows there the next time the portal loads, and **Reload the portal now** does that straight away. Untick it to take a pinned dashboard off the menu.
+- Select **Save as dashboard** to save the cards, in the same order and widths, as a dashboard in the portal. Choose its name, whether each widget shows what its card shows (the chart or the table), the chart only, the table only, the chart and the table, or the composition's own layout, and whether to share it. Each widget shows the latest build of its composition, with the composition's name as the widget's title. Saving again under the same name updates that dashboard. The dashboard's **Description** starts as the analytics area's description, and you can change it before saving. Tick **Pin it to the Reports menu** to add the dashboard to the pinned dashboards in the portal's Reports menu; it shows there the next time the portal loads, and **Reload the portal now** does that straight away. Untick it to take a pinned dashboard off the menu.
 - Select a card to open the composition, on the ondate the card shows, as a chart, a table and chart, or a table, however it is set to show. **Back** returns to the gallery.
 
-Composer remembers the area, everyone's or mine, the widths and the order of the cards for you, on any computer you sign in on.
+Composer remembers the area, everyone's or mine, the widths, the chart or table choices and the order of the cards for you, on any computer you sign in on.
 
 ---
 

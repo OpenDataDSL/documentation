@@ -31,6 +31,7 @@ Open the list `NGE.POWER.DE:BROKER_QUOTES` and select the **Event curves** tab. 
 | **Timezone** | `UTC` | The timezone of the curve's ondates: which events count as one day's. |
 | **Currency** and **Units** | `EUR`, `MWh` | |
 | **Only events where** | `{"broker": "BRK1"}` | Optional: a JSON filter on the events, for example to build a curve from one broker's quotes. |
+| **Properties** | `region` (Text) `NW` | Optional: the item's own properties, each with a name, a type (Text, Number, True / false or JSON) and a value. **Add a property** adds one and the cross removes one. When you save, the stored item gets exactly these properties: a removed property is removed from it too. Properties such as references are shown as JSON. The ODSL card does not include them. |
 
 The **ODSL** card below the form shows the same definition written in ODSL, to copy into a script.
 

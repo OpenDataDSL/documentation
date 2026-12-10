@@ -139,6 +139,7 @@ For prices published on a web page as an HTML table.
 | **Header row** | The row of the table with the column names, counting rows of the head, body and foot; `0` when there is none. The data starts on the next row. |
 | **Request headers** | Optional, as for a JSON API. |
 | **Request body (POST)**, **Body type** | Optional: see [Sending a request body](#sending-a-request-body). |
+| **Older site compatibility (TLS 1.2)** | Optional. Tick it when runs fail with **Connection reset** or **Connection timed out** although the page opens in a browser. The platform then connects with TLS 1.2 only and does not check the site's certificate. It applies to runs only; previews and the page picker are unchanged. |
 
 **Show the page and choose the table** opens the page as the platform reads it, without its scripts. Every table is outlined; point at one and click it, or choose it from the list on the right, which says how many rows and columns each has. The selected table's first rows are shown under its selector. **Use this table** fills in the selector.
 

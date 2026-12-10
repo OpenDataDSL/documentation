@@ -58,6 +58,8 @@ If a chain is shorter than you expect, the missing links have not been seen yet 
 Select **Hide** on a link that is wrong. It is no longer used on the timeline, for expected times or for chains, and it stays hidden when the platform learns again. Select **Show hidden links**, then **Show**, to use it again.
 
 :::caution
+You can also confirm or hide the links of a dataset from the dataset itself, in the [Dataset Manager](/docs/extensions/dataset-manager/datasets#loaded-by-and-used-by).
+
 Only hide a link you know is wrong. A hidden link takes everything after it out of that chain, so a late dataset no longer shows the curves it holds up.
 :::
 

@@ -29,6 +29,7 @@ Open the list and select the **Event options** tab, then **New** (or select a sa
 | **Columns** | `SETTLEMENT_PRICE, OPTION_VOLATILITY, DELTA_FACTOR, OPEN_INTEREST` | The fields shown for each call and put, in order. |
 | **Holiday calendar**, **Timezone**, **Currency**, **Units** | `EUR`, `MWh` | |
 | **Only events where** | | Optional JSON filter on the events. |
+| **Properties** | `region` (Text) `NW` | Optional: the item's own properties, each with a name, a type (Text, Number, True / false or JSON) and a value. **Add a property** adds one and the cross removes one. When you save, the stored item gets exactly these properties: a removed property is removed from it too. Properties such as references are shown as JSON. The ODSL card does not include them. |
 
 The fields are filled in from the list's events when you select **New**: the ICE field names are recognised.
 

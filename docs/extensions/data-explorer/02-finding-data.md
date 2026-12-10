@@ -75,6 +75,12 @@ In **Data**, a search with a field condition (`region=DE`) is checked on the mas
 
 Choose **+ Filter by...** under **Master data** to filter by **Type**, **Tag** or a dimension of the master data types (for Northgate: commodity, region, product and provider). Then choose its values: several values of one filter are any of them (Gas or Power), different filters must all match (Gas and DE). Each list only offers the values left by the filters above it, and the dimensions offered are those of the types that still match. Select a value's cross to remove it, or the cross of the filter to remove it all.
 
+#### Leaving values out
+
+Each filter starts as **is**: it keeps only the values chosen. Select **is** to change it to **is not**, and the filter keeps everything except those values, including records that have no value for it. For example, everything in Spain except what comes from Baringa: add **Location** and choose Spain, then add **Source**, select **is** to make it **is not**, and choose Baringa. The values of an **is not** filter are struck through, and the bar above the results says **Source: not Baringa**. Several values are all left out (**not Baringa nor Aurora**). Data properties, saved views and dynamic groups work with **is not** in the same way.
+
+![Curves in Spain, leaving out those from Baringa](/img/extensions/data-explorer/filters-not.png)
+
 ### Data properties
 
 In **Data**, **+ Filter by...** under **Data properties** filters on the data items themselves: **Data name** (the part of the id after the master data id, such as `SETTLE` in `ICE.NDEX.NLB:SETTLE`), **Currency**, **Units**, **Calendar**, **Expiry calendar** and **Timezone**. For example Data name SETTLE finds every settlement curve, and Currency GBX the NBP curve.
@@ -126,18 +132,18 @@ The last items you opened are under **Recent**, newest first. Select one to open
 
 ## The results
 
-The results show 50 at a time, with the pager at the top. **Table** shows the id, name, kind, currency, units and calendar (for master data: type and tags; select a tag to find everything with it). **Cards** show each item as a card with a small sketch of its latest values: the latest curve from the first tenor to the last, or the last 30 values of a timeseries, green when it ended higher than it started and red when lower.
+The results list scrolls inside its card, with the table headings fixed: scroll to the bottom and the next 50 are read and added, until everything is shown (at most 2,000; for more, narrow the filters). The count at the top says how many are shown of how many found. **Table** shows the id, name, kind, currency, units and calendar (for master data: type and tags; select a tag to find everything with it). **Cards** show each item as a card with a small sketch of its latest values: the latest curve from the first tenor to the last, or the last 30 values of a timeseries, green when it ended higher than it started and red when lower.
 
 ![The results as cards](/img/extensions/data-explorer/cards.png)
 
-Select a row or card to open it (see [Looking at data](/docs/extensions/data-explorer/viewing-data)). Tick items to select them: ticks are kept when you change page or search, so you can gather items from several searches. **This page** ticks every item on the page. With items selected, a bar at the bottom offers **Chart them**, **Add to group** and **Clear**.
+Select a row or card to open it (see [Looking at data](/docs/extensions/data-explorer/viewing-data)). Tick items to select them: ticks are kept when you scroll or search again, so you can gather items from several searches. **All shown** ticks every item listed so far. With items selected, a bar at the bottom offers **Chart them**, **Add to group** and **Clear**.
 
 | Button | What it does |
 |-|-|
 | **Chart** | Puts the selected curves and timeseries on the [chart board](/docs/extensions/data-explorer/chart-board) |
 | **Add to group** | Adds the selected items to a group, or makes a new group of them (see [Groups and automations](/docs/extensions/data-explorer/actions#adding-to-a-group)) |
 | **Make a dynamic group** | Makes a group from the filters, so it always holds what they find (see [Dynamic groups](/docs/extensions/data-explorer/actions#dynamic-groups)) |
-| **More** | What other extensions do with a selection (bulk updates, adding validation), **Download this page** as CSV, **Copy this page** to paste into Excel, and **Copy the selected ids** |
+| **More** | What other extensions do with a selection (bulk updates, adding validation), **Download the list** as CSV, **Copy the list** to paste into Excel, and **Copy the selected ids** |
 
 ![Selected curves and the More menu](/img/extensions/data-explorer/selection.png)
 
