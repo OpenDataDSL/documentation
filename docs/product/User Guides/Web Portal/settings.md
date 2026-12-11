@@ -21,7 +21,8 @@ Select your picture or initials at the top right to open the profile menu.
 | Item | What it does |
 |-|-|
 | Your organisation, name and email | Who you are signed in as |
-| **Sign out** | Signs you out of the portal |
+| **Accounts** | The accounts you use in the portal: switch between them, add another account, choose your primary account or remove one. See [Using several accounts](/docs/user/portal/accounts). |
+| **Sign out** | Signs you out of the portal. When you are using one of your other accounts, it signs out of that account only and returns to your primary account. |
 | **Account** | Opens [Account Management](#account-management) |
 | **Settings** | Opens the portal [Settings](#settings) |
 | **Environments** | Switch to another data environment, such as a test or training environment. The arrow beside the heading opens the organisation's data environments. Only shown when your organisation has more than one. |

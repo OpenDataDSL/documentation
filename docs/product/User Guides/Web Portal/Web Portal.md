@@ -28,6 +28,8 @@ Open the portal from the **Portal** link on this site, or go to [portal.opendata
 
 There is no separate OpenDataDSL password. If you cannot get in, ask your administrator to add you to your organisation in the portal.
 
+If you use more than one account, for example for different organisations, you can keep them all signed in and switch between them from your profile menu. See [Using several accounts](/docs/user/portal/accounts).
+
 ### First sign-in
 The first time anyone from your company signs in, Microsoft may ask you to accept the permissions the OpenDataDSL application needs. If you are the first person from your organisation, you are then asked for the name of your company. You are also asked for your own name and a few other details.
 
