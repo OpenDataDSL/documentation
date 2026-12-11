@@ -11,13 +11,17 @@ tags:
 
 import { Button } from 'react-bootstrap';
 
-The object, data and event services are described in an OpenAPI 3.0 (Swagger) specification. You can browse it as an interactive reference, or download it and load it into your own tools to generate clients, validate requests or try the calls.
+The object, data and event services are described in an OpenAPI 3.0 (Swagger) specification. OpenDataDSL customers can browse it as an interactive reference, try the calls against their own data, and download it to load into their own tools to generate clients, validate requests or try the calls.
+
+:::info
+The API reference is for OpenDataDSL customers. Sign in with the Microsoft work account you use for the OpenDataDSL portal: your company needs an OpenDataDSL licence.
+:::
 
 ## Trying the calls in the browser
 
 The [API reference](pathname:///api-reference) lets you run any call against your own data:
 
-1. Click **Authorize**, then under **microsoft** tick the scopes and click **Authorize** to sign in with your Microsoft work account, the same login as the portal. Or, under **bearerAuth**, paste an access token or API key (without the word Bearer). Your sign in lasts about an hour; after that, sign in again
+1. Click **Sign in with Microsoft** and choose your work account. You stay signed in while the page is open, and your calls use your sign in automatically. To use an API key instead, click **Authorize** and paste it under **bearerAuth**
 2. Open an operation and click **Try it out**
 3. Fill in the parameters and click **Execute**. Enter ids as they are, for example `#ECB_FX.EURGBP:SPOT`: the reference encodes them for you
 4. To use an environment other than production, fill in the `x-odsl-environment` header
@@ -28,8 +32,7 @@ The reference also shows the curl command and request URL for each call, which y
 Calls run against your real tenant, so a POST or DELETE changes your data exactly as it would from any other client.
 :::
 
-<Button href="/api-reference" target="_blank">Open the API reference</Button>{' '}
-<Button href="/openapi/odsl-object-data-event.openapi.yaml" variant="outline-primary" download>Download the OpenAPI file</Button>
+<Button href="/api-reference" target="_blank">Open the API reference</Button>
 
 ## What it covers
 
@@ -43,7 +46,8 @@ The conventions shared by every service, such as paging, sources, response forma
 
 ## Trying the calls in Postman
 
-1. In Postman, choose **Import** (or press Ctrl+O) and paste this URL: `https://doc.opendatadsl.com/openapi/odsl-object-data-event.openapi.yaml`
+1. Open the [API reference](pathname:///api-reference), sign in and click **Download the OpenAPI file** at the top
+1. In Postman, choose **Import** (or press Ctrl+O) and select the downloaded file
 2. Import it as a **Postman Collection**, with the folder organisation set to **Tags** to get a folder for each service
 3. On the collection's **Authorization** tab, choose **Bearer Token** and paste your token or API key
 4. Set the `release` variable to `v1` and send a request, for example `GET /object/v1/public?_search=ECB`

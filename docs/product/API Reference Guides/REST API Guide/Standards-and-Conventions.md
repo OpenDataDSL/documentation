@@ -15,7 +15,7 @@ https://api.opendatadsl.com/api
 
 ## OpenAPI specification
 
-The object, data and event services are described in an OpenAPI 3.0 (Swagger) specification, see [OpenAPI Specification](./OpenAPI-Specification.mdx). Browse it in the [API reference](pathname:///api-reference) or download it from `https://doc.opendatadsl.com/openapi/odsl-object-data-event.openapi.yaml`.
+The object, data and event services are described in an OpenAPI 3.0 (Swagger) specification, see [OpenAPI Specification](./OpenAPI-Specification.mdx). OpenDataDSL customers can browse it, try the calls and download it in the [API reference](pathname:///api-reference).
 
 ## Security
 

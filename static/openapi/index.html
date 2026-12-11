@@ -3,53 +3,229 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
   <title>OpenDataDSL REST API</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5/swagger-ui.css">
   <style>
-    html, body { margin: 0; background: #fff; }
+    html, body { margin: 0; background: #fff; font-family: sans-serif; color: #3b4151; }
     .swagger-ui .info { margin: 24px 0; }
     .swagger-ui .info .title { color: #006cb5; }
     .swagger-ui .btn.authorize { border-color: #006cb5; color: #006cb5; }
     .swagger-ui .btn.authorize svg { fill: #006cb5; }
     .swagger-ui .opblock-tag { font-size: 20px; }
-    .odsl-help { max-width: 1460px; margin: 16px auto 0; padding: 12px 20px; box-sizing: border-box;
-      font: 14px/1.5 sans-serif; color: #3b4151; background: #f0f6fb; border-left: 4px solid #006cb5; }
-    .odsl-help code { background: #e1ecf5; padding: 1px 4px; border-radius: 3px; }
+
+    .gate { max-width: 520px; margin: 80px auto; padding: 32px 36px; border: 1px solid #dde5ec;
+      border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,.05); text-align: center; }
+    .gate h1 { font-size: 22px; color: #006cb5; margin: 0 0 12px; }
+    .gate p { font-size: 15px; line-height: 1.55; margin: 0 0 18px; }
+    .gate .small { font-size: 13px; color: #6b7785; }
+    .gate .error { color: #b42318; background: #fef3f2; border: 1px solid #fecdca; border-radius: 6px;
+      padding: 10px 12px; margin-bottom: 18px; font-size: 14px; text-align: left; }
+    .btn-ms { display: inline-flex; align-items: center; gap: 10px; padding: 10px 18px; font-size: 15px;
+      background: #fff; color: #3b4151; border: 1px solid #8c8c8c; border-radius: 4px; cursor: pointer; }
+    .btn-ms:hover { background: #f3f3f3; }
+    .btn-ms:disabled { opacity: .6; cursor: default; }
+    .link-btn { background: none; border: 0; color: #006cb5; cursor: pointer; font-size: 13px; padding: 0; text-decoration: underline; }
+
+    .bar { max-width: 1460px; margin: 16px auto 0; padding: 10px 20px; box-sizing: border-box; display: flex;
+      gap: 16px; align-items: center; justify-content: space-between; font-size: 14px; line-height: 1.5;
+      background: #f0f6fb; border-left: 4px solid #006cb5; }
+    .bar code { background: #e1ecf5; padding: 1px 4px; border-radius: 3px; }
+    .bar .who { white-space: nowrap; font-size: 13px; }
+    [hidden] { display: none !important; }
   </style>
 </head>
 <body>
-  <div class="odsl-help">
-    To try a call: click <b>Authorize</b>, tick the scopes under <b>microsoft</b> and click <b>Authorize</b> to sign in with your
-    Microsoft work account (the same login as the portal). You can paste an access token or API key under <b>bearerAuth</b> instead.
-    Then open an operation, click <b>Try it out</b> and <b>Execute</b>. Enter ids as they are, for example
-    <code>#ECB_FX.EURGBP:SPOT</code>: the page encodes them for you. Set <code>x-odsl-environment</code> to use an environment other than production.
+
+  <div id="gate" class="gate">
+    <h1>OpenDataDSL REST API reference</h1>
+    <p id="gate-text">This reference is available to OpenDataDSL customers. Sign in with the Microsoft work account you use for the OpenDataDSL portal.</p>
+    <div id="gate-error" class="error" hidden></div>
+    <p><button id="signin" class="btn-ms" type="button">
+      <svg width="18" height="18" viewBox="0 0 21 21" aria-hidden="true"><rect x="1" y="1" width="9" height="9" fill="#f25022"/><rect x="11" y="1" width="9" height="9" fill="#7fba00"/><rect x="1" y="11" width="9" height="9" fill="#00a4ef"/><rect x="11" y="11" width="9" height="9" fill="#ffb900"/></svg>
+      <span>Sign in with Microsoft</span>
+    </button></p>
+    <p id="gate-other" class="small" hidden><button id="other-account" class="link-btn" type="button">Use a different account</button></p>
+    <p class="small">Not a customer yet? <a href="https://www.opendatadsl.com" target="_top">Find out about OpenDataDSL</a>.</p>
+  </div>
+
+  <div id="bar" class="bar" hidden>
+    <div>
+      Open an operation, click <b>Try it out</b> and <b>Execute</b>: calls run as you, against your own data.
+      Enter ids as they are, for example <code>#ECB_FX.EURGBP:SPOT</code>. Set <code>x-odsl-environment</code> for an environment other than production.
+    </div>
+    <div class="who"><button id="download" class="link-btn" type="button">Download the OpenAPI file</button> &middot; <span id="who"></span> &middot; <button id="signout" class="link-btn" type="button">Sign out</button></div>
   </div>
   <div id="swagger-ui"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@3.30.0/lib/msal-browser.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/js-yaml@4.1.0/dist/js-yaml.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5/swagger-ui-bundle.js"></script>
   <script>
-    window.ui = SwaggerUIBundle({
-      url: 'odsl-object-data-event.openapi.yaml',
-      dom_id: '#swagger-ui',
-      deepLinking: true,
-      persistAuthorization: true,
-      displayRequestDuration: true,
-      docExpansion: 'none',
-      defaultModelsExpandDepth: 0,
-      filter: true,
-      tryItOutEnabled: false,
-      validatorUrl: null,
-      presets: [SwaggerUIBundle.presets.apis],
-      layout: 'BaseLayout',
-      oauth2RedirectUrl: new URL('oauth2-redirect.html', window.location.href).href
+  (function () {
+    // The OpenDataDSL portal app registration (Entra ID, multi-tenant)
+    var CLIENT_ID = 'd3742f5f-3d4d-4565-a80a-ebdefaab8d08';
+    var API_SCOPES = ['api://opendatadsl/api_user'];
+    var SPEC_URL = 'odsl-object-data-event.openapi.yaml';
+    var REDIRECT = new URL('oauth2-redirect.html', window.location.href).href;
+
+    var $ = function (id) { return document.getElementById(id); };
+    var msalApp = new msal.PublicClientApplication({
+      auth: { clientId: CLIENT_ID, authority: 'https://login.microsoftonline.com/common', redirectUri: REDIRECT },
+      cache: { cacheLocation: 'localStorage' }
     });
-    // Sign in with the OpenDataDSL portal app registration (Entra ID, multi-tenant)
-    window.ui.initOAuth({
-      clientId: 'd3742f5f-3d4d-4565-a80a-ebdefaab8d08',
-      appName: 'OpenDataDSL API reference',
-      scopes: ['openid', 'profile', 'offline_access', 'api://opendatadsl/api_user'],
-      usePkceWithAuthorizationCodeGrant: true,
-      additionalQueryStringParams: { prompt: 'select_account' }
+    var spec, specText, apiBase, account, refreshTimer;
+
+    // Who is let in. Change this function to change the rule.
+    // A customer is a tenant on a paid plan: not "none" and not the free "community" plan,
+    // and, while on a trial, only until the trial ends. (The server gives a tenant with no
+    // pricing record a 14 day premium trial, and new portal sign ups start on a trial.)
+    var REFUSED_PLANS = ['none', 'community'];
+    function toDate(v) {
+      if (v && typeof v === 'object' && v.$date !== undefined) v = v.$date;
+      if (v && typeof v === 'object' && v.$numberLong !== undefined) v = Number(v.$numberLong);
+      var d = new Date(v);
+      return isNaN(d.getTime()) ? null : d;
+    }
+    function isCustomer(tenant) {
+      var pricing = tenant && tenant.pricing;
+      var plan = pricing && pricing.plan ? String(pricing.plan).toLowerCase() : '';
+      if (!plan || REFUSED_PLANS.indexOf(plan) >= 0) return false;
+      if (pricing.trial === true) {
+        var ends = toDate(pricing.trialEnds);
+        if (ends && ends.getTime() < Date.now()) return false;
+      }
+      return true;
+    }
+
+    function showError(msg) {
+      $('gate-error').textContent = msg;
+      $('gate-error').hidden = !msg;
+    }
+    function busy(on, label) {
+      $('signin').disabled = on;
+      $('signin').querySelector('span').textContent = label || 'Sign in with Microsoft';
+    }
+
+    function loadSpec() {
+      if (spec) return Promise.resolve(spec);
+      return fetch(SPEC_URL).then(function (r) {
+        if (!r.ok) throw new Error('Could not load the API description (' + r.status + ')');
+        return r.text();
+      }).then(function (text) {
+        specText = text;
+        spec = jsyaml.load(text);
+        apiBase = spec.servers[0].url.replace(/\/$/, '');
+        // Sign in is handled by this page, so only offer the bearer token in Swagger UI
+        delete spec.components.securitySchemes.microsoft;
+        spec.security = [{ bearerAuth: [] }];
+        return spec;
+      });
+    }
+
+    function getToken(interactive) {
+      var req = { scopes: API_SCOPES, account: account };
+      return msalApp.acquireTokenSilent(req).catch(function (e) {
+        if (!interactive) throw e;
+        return msalApp.acquireTokenPopup({ scopes: API_SCOPES, account: account });
+      }).then(function (res) { return res.accessToken; });
+    }
+
+    function checkCustomer(token) {
+      return fetch(apiBase + '/tenant/v1', { headers: { Authorization: 'Bearer ' + token } })
+        .catch(function () {
+          throw new Error('Could not reach the OpenDataDSL API to check your account. Please try again later.');
+        })
+        .then(function (r) {
+          // 4xx: not allowed, or unknown tenant (the server answers 405 for a tenant it does not know)
+          if (r.status >= 400 && r.status < 500) return null;
+          if (!r.ok) throw new Error('Could not check your account (' + r.status + (r.headers.get('x-odsl-error') ? ': ' + r.headers.get('x-odsl-error') : '') + ').');
+          return r.json();
+        });
+    }
+
+    function openReference(token, tenant) {
+      $('gate').hidden = true;
+      $('bar').hidden = false;
+      $('who').textContent = (account.name || account.username) + (tenant && tenant.name ? ' (' + tenant.name + ')' : '');
+      window.ui = SwaggerUIBundle({
+        spec: spec,
+        dom_id: '#swagger-ui',
+        deepLinking: true,
+        persistAuthorization: false,
+        displayRequestDuration: true,
+        docExpansion: 'none',
+        defaultModelsExpandDepth: 0,
+        filter: true,
+        validatorUrl: null,
+        presets: [SwaggerUIBundle.presets.apis],
+        layout: 'BaseLayout',
+        onComplete: function () { window.ui.preauthorizeApiKey('bearerAuth', token); }
+      });
+      // Keep the token fresh while the page is open
+      clearInterval(refreshTimer);
+      refreshTimer = setInterval(function () {
+        getToken(false).then(function (t) { window.ui.preauthorizeApiKey('bearerAuth', t); })
+          .catch(function () { /* the next call will fail with 401; signing in again fixes it */ });
+      }, 10 * 60 * 1000);
+    }
+
+    function admit(interactive) {
+      var token;
+      busy(true, 'Checking your account...');
+      showError('');
+      return loadSpec()
+        .then(function () { return getToken(interactive); })
+        .then(function (t) { token = t; return checkCustomer(t); })
+        .then(function (tenant) {
+          if (tenant && isCustomer(tenant)) return openReference(token, tenant);
+          busy(false);
+          $('gate-other').hidden = false;
+          showError('The account ' + account.username + ' does not have an OpenDataDSL licence, so it cannot open the API reference. ' +
+            'Sign in with your company account, or contact us if you think this is wrong.');
+        })
+        .catch(function (e) {
+          busy(false);
+          if (!interactive) return; // silent attempt on page load: just show the sign in button
+          $('gate-other').hidden = false;
+          showError(e && e.message ? e.message : String(e));
+        });
+    }
+
+    function signIn(prompt) {
+      busy(true, 'Signing in...');
+      showError('');
+      msalApp.loginPopup({ scopes: API_SCOPES, prompt: prompt || 'select_account' })
+        .then(function (res) { account = res.account; msalApp.setActiveAccount(account); return admit(true); })
+        .catch(function (e) {
+          busy(false);
+          if (e && (e.errorCode === 'user_cancelled' || e.errorCode === 'popup_window_error')) {
+            showError(e.errorCode === 'popup_window_error' ? 'Your browser blocked the sign in window. Allow pop-ups for this site and try again.' : '');
+            return;
+          }
+          showError('Sign in failed: ' + (e && e.message ? e.message : e));
+        });
+    }
+
+    $('signin').addEventListener('click', function () { signIn(); });
+    $('other-account').addEventListener('click', function () { signIn('select_account'); });
+    $('download').addEventListener('click', function () {
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([specText], { type: 'application/yaml' }));
+      a.download = 'odsl-object-data-event.openapi.yaml';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
     });
+    $('signout').addEventListener('click', function () {
+      clearInterval(refreshTimer);
+      msalApp.clearCache({ account: account }).finally(function () { window.location.reload(); });
+    });
+
+    msalApp.initialize().then(function () {
+      account = msalApp.getActiveAccount() || msalApp.getAllAccounts()[0];
+      if (account) { msalApp.setActiveAccount(account); admit(false); }
+    });
+  })();
   </script>
 </body>
 </html>
