@@ -62,6 +62,8 @@ The first time you click on the **Show Dashboard** button you will be asked to l
 You should log in using the same corporate credentials you use to log into the **ODSL Web Portal**.
 ![](img/login.png)
 
+If Excel is already signed in with that work account, the add-in may sign you in with it without asking. To find out how the add-in signs you in, how to use more than one account and what happens when your session expires, see [Signing in and accounts](/docs/user/excel/signing-in).
+
 ## Using the Excel Add-in
 
 
@@ -78,7 +80,7 @@ The toolbar contains commands to help you work with your data
 |![upload](img/icon-upload.png)|Upload new or updated data|
 |![refresh](img/icon-refresh.png)|Refresh the data in your spreadsheet|
 |![settings](img/icon-settings.png)|Add-in settings|
-|![user](img/icon-user.png)|Current user profile picture. The drop-menu contains commands to logout and to view copyright information|
+|![user](img/icon-user.png)|Current user profile picture. The drop-menu contains your accounts (switch, add, make primary, remove) and commands to sign out and to view copyright information. See [Signing in and accounts](/docs/user/excel/signing-in)|
 
 
 
