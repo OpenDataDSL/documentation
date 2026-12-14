@@ -31,7 +31,7 @@ Data has passed validation when its validation record for the date the run sends
 | **failed**, **severe** or **error** | No: held back. |
 | **skipped** (every check was skipped), no record for the date, or no validation set up | No: held back. |
 
-For a curve the gate looks at the record of the curve the run sends: the curve for the ondate, or the latest one before it when the group's **Curves** setting says so. For a timeseries it looks at the records of its observations on the ondate: every one must pass.
+For a curve the gate looks at the record of the curve the run sends: the curve for the ondate, or the latest one before it when the group's **Curves** setting says so. For a timeseries it looks at the records of its observations on the ondate: every one must pass. A timeseries with no observation on the ondate, such as a monthly series whose values fall on the 1st, is judged by its latest observation at or before the ondate: on 11 December, the one for 1 December.
 
 ---
 

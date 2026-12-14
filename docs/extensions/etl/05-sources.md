@@ -1,9 +1,9 @@
 ---
 title: Sources
-description: The settings of each kind of data loader source (CSV, JSON, XML, Excel, custom ODSL and your own action), and dates in URLs
+description: The settings of each kind of data loader source (CSV, JSON, XML, Excel, custom ODSL and your own action), dates in URLs, pasted data and signing in with OAuth 2.0
 slug: /extensions/etl/sources
 sidebar_position: 5
-tags: [extension, data loaders, etl, csv, json, xml, excel, odsl, url]
+tags: [extension, data loaders, etl, csv, json, xml, excel, odsl, url, oauth]
 ---
 
 # Sources
@@ -188,6 +188,52 @@ For the prefecture table, load another sheet range with a field such as `prefect
 :::note
 e-Stat gives each month's file its own id in the URL (`sinfid`), so the URL of the latest file changes every month. Its API, which needs an application id, can find the latest file of a statistic.
 :::
+
+---
+
+## Pasting the data until the URL is ready
+
+For a CSV, JSON or XML source you can build, deploy and test the whole loader before you have the URL or the credentials. Leave the **URL** empty and paste an example of the data under **Or paste the data, until the URL is ready**, such as an example response from the API's documentation or one you saved from Postman. **Read it from a file** fills the box from a file on your computer.
+
+While the URL is empty:
+
+- **Extract a sample**, **Extract all**, the previews and the runs of the deployed loader all read the pasted data, so you can map the columns, choose the record, deploy the loader and run it to see the events saved.
+- The separator and header settings (CSV) or the records path (JSON and XML) apply to the pasted data as they will to the URL.
+- The dates, request headers, request body, secrets and OAuth sign-in are not used, so they can be filled in later. A secret with no value does not stop a run.
+- Every run reads the same pasted data. The **Deploy** step says so.
+
+Once you enter the URL, the URL is read instead and the pasted data is kept, unused, until you click **Clear**. Clear the URL to use the pasted data again. Deploy the loader again after entering the URL, so its runs read the URL.
+
+Things to know:
+
+- Paste up to 500,000 characters. A part of the data is enough to build the loader.
+- Pasted CSV is read as the platform reads a CSV file: only letters and digits are kept in the column names (`Trade Date` becomes `TradeDate`) and quotes are taken out of the values, so the column names stay the same when you switch to the URL. Empty lines are not rows.
+- Pasted XML is read as the platform reads an XML document: each element becomes an object with its attributes and its text as `content`, a repeated element becomes a list, and an `id` attribute becomes the record's id.
+- Pasted JSON must start with `{` or `[`. The screen tells you when the JSON or XML is not valid.
+- Paste data from the same API you will read later, in the same format: if the real responses differ (other field names, another wrapper), change the mapping after the first extract from the URL.
+
+---
+
+## Signing in with OAuth 2.0
+
+A CSV, JSON, XML or Excel source, or a table of a web page, can come from an API that signs in with OAuth 2.0 client credentials: an application (client) id and a client secret, exchanged for an access token. Microsoft Entra ID, Azure API Management, Auth0, Okta and most other identity providers work this way.
+
+Tick **Signing in with OAuth 2.0 (client credentials)** under the source settings. The loader gets two secrets, **Client id** and **Client secret**: set their values under **Secrets**.
+
+| Setting | Notes |
+|-|-|
+| **Token URL** | The identity provider's token endpoint, such as `https://login.microsoftonline.com/<tenant id>/oauth2/v2.0/token`. It can use secrets, such as `{Tenant id}`. |
+| **Scope** | What the token is for, such as `api://<application id of the API>/.default` for Entra ID. Leave it empty when the provider needs none. |
+| **Audience** | The API identifier, for providers that ask for one (such as Auth0). Usually empty. |
+| **Client id** and **Client secret** | Secrets of the loader that hold the application id and its secret. |
+| **Send the id and secret** | In the token request (`client_secret_post`, the usual), or in an `Authorization: Basic` header (`client_secret_basic`) when the provider asks for that. |
+| **Token header** | The header the token is sent in, as `Bearer` and the token. `Authorization` unless the API says otherwise. |
+
+Each run, and each **Extract**, asks the token URL for an access token first, then reads the URL with the token in the token header. The request headers can add others, such as an API subscription key from a secret (`Ocp-Apim-Subscription-Key&{API key}`), but must not set the token header too. The token is never shown, stored or logged.
+
+When the provider refuses, the run fails with its reason, such as **Could not sign in at https://login.microsoftonline.com/.../token: no access token for the client id ...: AADSTS7000215: Invalid client secret provided**.
+
+The OAuth settings can be left for later while the loader reads [pasted data](#pasting-the-data-until-the-url-is-ready): they are checked once the URL is entered. OAuth is not used for a file on an FTP or SFTP server.
 
 ---
 

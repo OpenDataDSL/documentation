@@ -67,7 +67,8 @@ The process input is `loader` (and `ondate` for a run for a date). The broker se
 
 | Field | Notes |
 |-|-|
-| `source` | `kind` csv, json, xml, excel, html, odsl or action; `url`; action `action` (the id) and `inputs` (`[{name, value}]`, the values with their placeholders); csv `separator` (a regular expression for comma, semicolon, tab, pipe or spaces), `headerpos`, `datapos`; json and xml `path`; csv, json, xml, html and excel `headers` (not for FTP); `ftp` for a URL starting `ftp://` or `sftp://`: `user`, `password` and `key` (SFTP), the password and key by the name of one of the loader's secrets; excel `sheet` (a name, or a number from 1), `headerRow`, `firstRow`, `lastRow`, `stopAtBlank` (true: stop at the first empty row after the data starts); html `selector`, `headerRow`; `dates`, the date placeholders of the URL, the body or the inputs. |
+| `source` | `kind` csv, json, xml, excel, html, odsl or action; `url`; action `action` (the id) and `inputs` (`[{name, value}]`, the values with their placeholders); csv `separator` (a regular expression for comma, semicolon, tab, pipe or spaces), `headerpos`, `datapos`; json and xml `path`; csv, json, xml, html and excel `headers` (not for FTP); `ftp` for a URL starting `ftp://` or `sftp://`: `user`, `password` and `key` (SFTP), the password and key by the name of one of the loader's secrets; excel `sheet` (a name, or a number from 1), `headerRow`, `firstRow`, `lastRow`, `stopAtBlank` (true: stop at the first empty row after the data starts); html `selector`, `headerRow`; `dates`, the date placeholders of the URL, the body or the inputs; `pasted`, only while a CSV, JSON or XML loader has no URL: the pasted text (XML as the JSON the XML service would give), and then no `secrets`, `headers`, `body` or `oauth`. |
+| `source.oauth` | Only when the loader signs in with OAuth 2.0: `tokenUrl`, `scope` and `audience` (when set), `clientAuth` (`body` or `basic`), `clientId` and `clientSecret` (the names of two of the loader's secrets) and `tokenHeader`. |
 | `source.variables` | `names` and `sets` (a list of values for each set, as text). |
 | `source.secrets` | `name` and `secret` (the secret record). Never the value. |
 | `exclude` | The columns left out with **Columns to use**, when there are any. |
@@ -131,6 +132,9 @@ Each stored report has `loader`, `name`, `target`, `last` (the latest run) and `
 | **the action ... failed** or **set no rows (output.rows)** | Your own action returned `failed` (its message follows) or did not set `output.rows`. Run it on its own in Script Manager with the values from the line under the inputs. |
 | **Could not read ... FileNotFoundException** | No file at that URL for that date: check the date placeholders and the **Date to load**. |
 | **The source has no rows** | Check the separator, header line, records path or sheet. |
+| **Could not sign in at ...** | The OAuth token request failed; the provider's reason follows. Check the token URL, the scope, the client id and secret values, and **Send the id and secret**. **has no value** means the secret's value is not set yet. |
+| **The pasted JSON is not valid** or **The pasted XML is not valid** | Paste the whole document, from its first `{`, `[` or `<` to its last. |
+| Runs load the same events every time | The loader has no URL, so it reads the pasted data: enter the URL on step 1 and deploy again. |
 | **This is not an .xlsx workbook** (spreadsheet upload) | Save the workbook as `.xlsx` in Excel (File, Save As, Excel Workbook) and drop that. |
 | **The workbook has no sheet ...** (spreadsheet upload) | A sheet was renamed: change the sheet names under **How the workbook is laid out**. |
 | **... is not a number field it can use** (calculated field) | Map that column as a number, check the spelling (names are case sensitive), or put a name with spaces in braces. |

@@ -85,6 +85,15 @@ Each filter starts as **is**: it keeps only the values chosen. Select **is** to 
 
 In **Data**, **+ Filter by...** under **Data properties** filters on the data items themselves: **Data name** (the part of the id after the master data id, such as `SETTLE` in `ICE.NDEX.NLB:SETTLE`), **Currency**, **Units**, **Calendar**, **Expiry calendar** and **Timezone**. For example Data name SETTLE finds every settlement curve, and Currency GBX the NBP curve.
 
+#### Identities
+
+An identity is the code another system (Molecule, Endur and the like) knows a data item by. The same **+ Filter by...** lists **Identity molecule** and so on for each system your data has identities for, and **Identity of another system...** to type a system's name. Then choose:
+
+- **Any code**: only the data that has an identity for that system. With **is not**, only the data that has none, for example the curves not yet set up for Molecule.
+- One or more codes: only the data with those codes, for example to find which curve Molecule knows as `TTF_FWD`.
+
+The bar above the results says, for example, **Identity molecule: any code**. When an identity filter is on, or any item listed has an identity, the results table has an **Identities** column; select an identity there to list every item with an identity for that system.
+
 ---
 
 ## Seeing what narrows the results
@@ -132,7 +141,7 @@ The last items you opened are under **Recent**, newest first. Select one to open
 
 ## The results
 
-The results list scrolls inside its card, with the table headings fixed: scroll to the bottom and the next 50 are read and added, until everything is shown (at most 2,000; for more, narrow the filters). The count at the top says how many are shown of how many found. **Table** shows the id, name, kind, currency, units and calendar (for master data: type and tags; select a tag to find everything with it). **Cards** show each item as a card with a small sketch of its latest values: the latest curve from the first tenor to the last, or the last 30 values of a timeseries, green when it ended higher than it started and red when lower.
+The results list scrolls inside its card, with the table headings fixed: scroll to the bottom and the next 50 are read and added, until everything is shown (at most 2,000; for more, narrow the filters). The count at the top says how many are shown of how many found. **Table** shows the id, name, kind, currency, units and calendar, and the **Identities** when any are listed (for master data: type and tags; select a tag to find everything with it). **Cards** show each item as a card with a small sketch of its latest values: the latest curve from the first tenor to the last, or the last 30 values of a timeseries, green when it ended higher than it started and red when lower.
 
 ![The results as cards](/img/extensions/data-explorer/cards.png)
 
@@ -143,7 +152,7 @@ Select a row or card to open it (see [Looking at data](/docs/extensions/data-exp
 | **Chart** | Puts the selected curves and timeseries on the [chart board](/docs/extensions/data-explorer/chart-board) |
 | **Add to group** | Adds the selected items to a group, or makes a new group of them (see [Groups and automations](/docs/extensions/data-explorer/actions#adding-to-a-group)) |
 | **Make a dynamic group** | Makes a group from the filters, so it always holds what they find (see [Dynamic groups](/docs/extensions/data-explorer/actions#dynamic-groups)) |
-| **More** | What other extensions do with a selection (bulk updates, adding validation), **Download the list** as CSV, **Copy the list** to paste into Excel, and **Copy the selected ids** |
+| **More** | What other extensions do with a selection (bulk updates, adding validation), **Edit identities** of the selected data in one grid (see [Identities](/docs/extensions/data-explorer/viewing-data#identities)), **Download the list** as CSV (with an `identity.<system>` column per system), **Copy the list** to paste into Excel, and **Copy the selected ids** |
 
 ![Selected curves and the More menu](/img/extensions/data-explorer/selection.png)
 

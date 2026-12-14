@@ -30,16 +30,51 @@ A curve opens on the **Curve** tab with its latest curve compared with the previ
 
 | Control | What it does |
 |-|-|
-| **Ondate** | **Latest**, or one of the last 90 ondates |
+| **Ondate** | Any date, from the calendar: the curve on that date, or the latest curve before it when there is none (the tab says so). There is no limit on how far back you go |
+| **<** and **>** | The curve before and the curve after the one shown |
+| **Latest**, **Today**, **Yesterday** | The latest curve, today's curve and the curve of the previous business day (Friday on a Monday). When there is no curve for that day yet, the latest before it is shown and the tab says so |
 | **Compare with** | **Nothing**, **The previous curve** (the last curve before this one, so Friday for a Monday), or **Other ondates** |
-| **Add an ondate** | With **Other ondates**: add as many ondates to compare with as you like. Each one is shown as a chip under the controls; select a chip to stop comparing with it. One ondate is drawn grey and dashed; with several, each curve has its own colour |
+| **Add an ondate** | With **Other ondates**: add as many ondates to compare with as you like, from the last 90 or any date from the calendar beside it. Each one is shown as a chip under the controls; select a chip to stop comparing with it. One ondate is drawn grey and dashed; with several, each curve has its own colour |
 | **Line up by** | When comparing: **Delivery period** (the same month with the same month) or **Tenor** (`M01` with `M01`, even when it was a different month on the other ondate) |
 | **Style** | How each curve is drawn: **Periods** (a flat line over each delivery period), **Line**, **Column**, **Area** or **Points** |
 | **Covered periods** | Untick to hide quarters and years whose months are all shown |
 | **CSV** | The grid below the chart as a CSV file |
 | **Copy table** | The grid, to paste into Excel: each value lands in its own cell |
+| **Filter** | Show only some of the contracts (see [Filtering the contracts](#filtering-the-contracts)) |
+| **Smart curve from tenors** | A smart curve that keeps only the tenors you choose (see [A smart curve from some tenors](#a-smart-curve-from-some-tenors)) |
 
 Contracts are drawn over their delivery periods, so months, quarters and years line up on one date axis: the shorter periods are on top and the longer ones thinner and lighter behind them. Periods of a week or less get a marker. Intraday and gas periods are shown in the curve's timezone. The grid lists every contract by period type, with its start, end and length, and a column per curve. Each curve's column heading is filled with its colour on the chart, with the name on one line and the ondate under it (marked **previous** for the previous curve). The headings stay at the top while you scroll through the contracts, in the grid and in **What changed**. Values implied from another tenor (for example months shaped from a quarter) are in italics.
+
+### Vendor ids
+
+When the contracts of a curve carry properties of their own, such as the vendor's id of each contract (`EEXID` for EEX data), the grid has a column for each of them after **Period**, for every absolute and [relative tenor](/docs/odsl/calendar/period-code). Use them to check a curve point against the vendor's source data. **CSV** and **Copy table** include them.
+
+### Filtering the contracts
+
+Long curves are easier to check a part at a time. The **Filter** row above the grid narrows the contracts shown in the chart, the grid, **CSV**, **Copy table** and **What changed**:
+
+| Filter | What it keeps |
+|-|-|
+| Period types | Select **Months**, **Quarters**, **Years** and so on (each with its number of contracts) to keep only those; select one again to remove it. None selected keeps them all |
+| **Delivery** | Contracts delivering on any day between the two dates |
+| **Tenor** | [Tenors](/docs/odsl/calendar/period-code) or periods that are, or start with, any of the words: `M01 M02` for two months, `Q` for every quarter, `2027` for every 2027 period |
+| **Vendor id** | Contracts whose own properties (such as `EEXID`) contain any of the words. Shown when the contracts have properties |
+
+The tab says how many of the contracts are shown, and **Clear** removes every filter. The filter stays while you change ondates and comparisons, until you open other data.
+
+![The German power base curve filtered to its quarters](/img/extensions/data-explorer/curve-filter.png)
+
+### A smart curve from some tenors
+
+Different teams often need different views of one curve, for example only its months. **Smart curve from tenors** makes a [smart curve](/docs/extensions/smart-data/overview) with this curve as its base that keeps only the tenors you choose, for every ondate:
+
+1. Tick the period types to keep, add any single [tenors](/docs/odsl/calendar/period-code) (`M01, Q01`), and check the name. Relative tenors roll each day, so a period type (all the months) keeps the same view as the curve rolls. The types ticked to start with are those of the filter, and the line under the fields says what it keeps today.
+2. **Continue in Smart Data** opens Smart Data with the definition ready and previewed: the expression is `selectTenors(BASE, "Month", "")`.
+3. Save it there. It is stored on the base curve's own master data record unless you choose another one, so it sits next to the curve it comes from.
+
+Each contract keeps its properties, so the vendor ids are on the smart curve too. This needs the Smart Data extension. A curve series has no tenors, so it does not have the button.
+
+![Choosing the tenors of a smart curve](/img/extensions/data-explorer/curve-smart-tenors.png)
 
 ### What changed
 
@@ -206,6 +241,8 @@ And how the correlations are spread:
 
 A master data record opens on **Overview**: its data on the left (select one to open it, or **Chart them** to put its curves and timeseries on the chart board) and its properties and tags on the right. Select a tag to find everything with that tag.
 
+When a record has more than one data item, type in the box under **Its data** to show only the items whose id, name, kind, currency, units or calendar contain every word you type, for example `settle eur`. The box says how many of them are shown, and **Chart them** charts only those.
+
 ![The TTF record with the tabs and actions other extensions add](/img/extensions/data-explorer/record.png)
 
 ---
@@ -303,6 +340,20 @@ Below it, **Your notes** is a document of your own about the item, kept in your 
 ### Who can change documents
 
 You can write and change the documents of private items you are allowed to update; otherwise you can read them but not change them. Anyone can write their own notes on public and common items.
+
+---
+
+## Identities
+
+Every curve, timeseries, options, matrix and event list has an **Identities** tab: the codes other systems know it by, one per system (for example `molecule` `TTF_FWD`). Integrations use them to send the data on.
+
+- **Add an identity**, choose or type the system and type its code, then **Save**.
+- Change a code in place, or select the bin to remove an identity (clearing a code removes it too). **Undo changes** goes back to what is saved.
+- The funnel beside an identity lists all the data with an identity for that system; the magnifier lists the data with the same code.
+
+System names use letters, digits, `_` and `-`. Identities of public data can be viewed but not changed, and a tenor has its curve's identities.
+
+To set the identities of many items at once, tick them in the results and choose **More > Edit identities**: a grid with a row per item and a column per system. Add a column for a new system, type or clear codes (**Enter** moves down a row), and **Save** changes only the cells you changed.
 
 ---
 

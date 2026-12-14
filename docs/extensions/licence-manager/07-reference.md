@@ -64,7 +64,16 @@ tags: [extension, data licences, reference]
 | `changes` | The history, newest first, at most 50 |
 | `created`, `createdBy`, `updated`, `updatedBy` | Set when saved |
 
-Costs have the same `_id` and the fields `licence`, `currency`, `annualFee`, `billing`, `nextInvoice`, `uplift`, `poNumber`, `costCentre`, `notes`, `updated` and `updatedBy`.
+Costs have the same `_id` and the fields `licence`, `currency`, `annualFee`, `feeFrom` (the day the current fee applies from), `billing`, `nextInvoice`, `uplift`, `poNumber`, `costCentre`, `notes`, `history`, `updated` and `updatedBy`. `history` holds the earlier prices, newest first:
+
+```json
+"history": [
+  {"from": "2025-02-01", "to": "2026-01-31", "annualFee": 18600, "currency": "EUR", "billing": "quarterly",
+   "note": "Price until the renewal on 01 Feb 2026", "at": "2026-02-03T10:02:00Z", "by": "priya.shah@northgate-energy.com"}
+]
+```
+
+The `SETTINGS` record also holds `currency`, the reporting currency for cost totals (EUR when not set). Rates come from the public timeseries `#ECB_FX.EUR<currency>:SPOT`, the latest value in the last 10 observations.
 
 ---
 
