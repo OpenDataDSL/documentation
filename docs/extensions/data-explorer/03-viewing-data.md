@@ -31,7 +31,7 @@ A curve opens on the **Curve** tab with its latest curve compared with the previ
 | Control | What it does |
 |-|-|
 | **Ondate** | Any date, from the calendar: the curve on that date, or the latest curve before it when there is none (the tab says so). There is no limit on how far back you go |
-| **<** and **>** | The curve before and the curve after the one shown |
+| **&lt;** and **&gt;** | The curve before and the curve after the one shown |
 | **Latest**, **Today**, **Yesterday** | The latest curve, today's curve and the curve of the previous business day (Friday on a Monday). When there is no curve for that day yet, the latest before it is shown and the tab says so |
 | **Compare with** | **Nothing**, **The previous curve** (the last curve before this one, so Friday for a Monday), or **Other ondates** |
 | **Add an ondate** | With **Other ondates**: add as many ondates to compare with as you like, from the last 90 or any date from the calendar beside it. Each one is shown as a chip under the controls; select a chip to stop comparing with it. One ondate is drawn grey and dashed; with several, each curve has its own colour |
