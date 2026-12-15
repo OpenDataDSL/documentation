@@ -100,8 +100,8 @@ Every group also has these settings, whatever the system:
 | Setting | Default | What it does |
 |-|-|-|
 | **Report key** | The system's code, such as `MOLECULE` | The run is merged into the report `INTEGRATION_<key>` for the date. Groups with the same key share one daily report. |
-| **Ondate offset (business days)** | `0` | The date sent, counted from the day the run starts. `-1` sends the previous business day, for a run early in the morning. |
-| **Calendar for the offset** | `BUSINESS` | The calendar the offset is counted on. |
+| **Ondate offset (days)** | `0` | Set with the schedule on the **Schedule and runs** tab. The date a scheduled run sends, counted from the day the run starts: `0` sends the run date, `-1` the day before, for a run early in the morning. |
+| **Calendar for the offset** | `BUSINESS` | Set with the schedule. The calendar the offset is counted in: `BUSINESS` counts Monday to Friday, so `-1` on a Monday sends the Friday before; `DAILY` counts every day, so `-1` on a Monday sends the Sunday. Any platform calendar can be named. |
 | **Curves** | **The curve for the ondate** | Or **The curve for the ondate, or the latest one before it**, which sends the last curve there is when today's is missing. |
 | **Timeseries** | **The whole timeseries** | The values of each timeseries that are sent. See [Sending part of a timeseries](#sending-part-of-a-timeseries). |
 | **Validation gate** | **All data** | Or **Only validated data**: an item is only sent when its data has passed validation. Each item can follow the group or not, on the **Items** tab. See [The validation gate](/docs/extensions/integration/validation-gate). |

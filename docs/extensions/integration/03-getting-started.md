@@ -87,7 +87,7 @@ Only groups of data (curves and timeseries) that do not send anywhere yet are of
 
 The group opens on its **Settings** tab, with the settings the system needs at the top, the system's secrets, and the settings every group has below.
 
-![The Settings tab of the group Gas and power curves, with the Molecule settings and the ondate offset of -1](/img/extensions/integration/group-settings.png)
+![The Settings tab of the group Gas and power curves, with the Molecule settings](/img/extensions/integration/group-settings.png)
 
 Northgate uses:
 
@@ -97,7 +97,6 @@ Northgate uses:
 | **Use the Molecule test environment** | not ticked | Tick it while trying the integration out. |
 | **Default mark level** | `vendor` | Used for curves that have no mark level of their own. |
 | **Timezone** | `Europe/Amsterdam` | The clock the quarter hours and sub-daily tenors are counted in. |
-| **Ondate offset (business days)** | `-1` | The run starts at 08:00 and sends the previous business day's curves. |
 | **Curves** | **The curve for the ondate** | A curve that has not been built for the date shows as missing. |
 
 Under **Secrets**, leave **Kept in** empty for the group to use the system's secrets. To use other ones for this group, such as a second Molecule account, type the name of another secret record, set its value with **Set the value**, and save the settings.
@@ -124,7 +123,12 @@ Here the GB power curve has no Molecule product yet, and its new code `M.GBB.F` 
 
 ## 6. Schedule it
 
-Open the **Schedule and runs** tab. Choose when the group runs under **Runs** and select **Save schedule** (or **Create the process** the first time).
+Open the **Schedule and runs** tab. Choose when the group runs under **Runs**, then which ondate each run sends:
+
+- **Ondate offset (days)**: usually `0` (the run date) or `-1` (the day before).
+- **Calendar for the offset**: usually `BUSINESS` (Monday to Friday) or `DAILY` (every day).
+
+The line under the fields says what a run sends, for example "the ondate 1 business day before the run date". Northgate runs at 08:00 with `-1` and `BUSINESS`, so the Monday run sends Friday's curves. Select **Save schedule** (or **Create the process** the first time).
 
 ![The Schedule and runs tab, running weekdays at 08:00 UK time and sending items when they are updated, with the last three runs](/img/extensions/integration/group-schedule.png)
 

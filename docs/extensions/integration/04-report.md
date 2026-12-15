@@ -72,9 +72,21 @@ Expect every item you send. Then a cell turns amber or red as soon as one curve 
 
 ## Stored reports
 
-The **Stored reports** part of the **Report** tab shows the report for any date it was stored, chosen under **Ondate**. **Open the report** on the **Overview** tab opens the latest one there. The reports are also on the platform's **Reports** screen, category **Integration**, and you can add automations to them like any other report, for example to email the report when a run has failed (see [Automations](/docs/topics/automations/basics)).
+The **Stored reports** part of the **Report** tab shows the report for any date it was stored, chosen under **Ondate**. **Open the report** on the **Overview** tab opens the one shown there. The reports are also on the platform's **Reports** screen, category **Integration**, and you can add automations to them like any other report, for example to email the report when a run has failed (see [Automations](/docs/topics/automations/basics)).
 
 When several groups share a report key, the screen shows a **Report** box to choose between the system's reports.
+
+### Earlier reports on the Overview tab
+
+The **Overview** tab shows the latest stored report of each of the system's reports. Use the arrows next to its heading to step to the previous (older) or next (newer) ondate; the label between them shows **Latest** or which report you are on, such as **3 of 20**. The double arrow goes back to the latest report, and the refresh button reads the stored reports again, for example after a run.
+
+### Fix all
+
+When the report shown on the **Overview** tab has cells that are not complete, a **Fix all** button shows under it. A cell is not complete when an item in it failed, had no data or was held back by the [validation gate](/docs/extensions/integration/validation-gate), or when fewer items were sent (or are waiting for confirmation) than the cell expects.
+
+**Fix all** works out which groups have items in those cells: the groups of the items that were not sent, and for a cell that is short with nothing failed, the groups of the report whose items have the cell's values. It lists the cells and the groups, each group with a tick box (all ticked to start with): untick any you do not want to run. When you select **Run**, it runs each ticked group again for the report's ondate, for only its items in those cells (as when you pick cells for **Run now** on the group's **Schedule and runs** tab). Each run merges into that day's report, so refresh the card after a minute to see the result. Items that fail again stay in the report with the reason.
+
+Groups that have no process yet (no schedule saved) are listed but not run. When the report has no matrix, **Fix all** sends the items that were not sent again by id.
 
 ---
 

@@ -105,7 +105,7 @@ tags: [extension, integration, reference, plug-in, secrets, troubleshooting]
 | `plugin` | The plug-in the system sends with, or `custom`. A run of another plug-in's or system's ODSL stops with `Group ... is set up for INTEGRATION.MOLECULE (odsl.molecule), not ...`. |
 | `system` | The system's name. |
 | `report` | The report key. |
-| `offset`, `calendar` | The ondate offset in business days, and its calendar. |
+| `offset`, `calendar` | The ondate offset in days, and the calendar it is counted in (usually `BUSINESS` or `DAILY`); set with the schedule on the **Schedule and runs** tab. A scheduled run sends the run date moved by `offset` days of `calendar`. |
 | `curves` | `exact` (the curve for the ondate) or `previous` (the curve for the ondate or the latest one before it). |
 | `timeseries` | The range timeseries are read over: `{range, n, text}`, with `range` one of `all` (the default), `ondate`, `days` (the `n` days up to the ondate), `from` (from `n` days before the ondate), `month` (the ondate's month moved by `n` months) or `custom` (`text`, an ODSL range with `{ondate}`). Read with `_range=`; the run log prints `Timeseries range: ...`. |
 | `settings` | The system's group settings. For the generic plug-ins, `format`, `transformer`, `contentType` and `columns` (the CSV columns, in order) are set on the group's [Transform](/docs/extensions/integration/transform) tab. |
