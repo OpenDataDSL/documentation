@@ -122,19 +122,6 @@ See [Build with Claude](/docs/extensions/building/claude) for building a whole e
 | `raise_alert` | Raises a new alert |
 | `find_audit_records` | Finds audit trail records of changes made in the system |
 | `find_colleague_requests` | Finds requests made by users/system accounts (API, portal, Excel add-in, VS Code) |
-| `admin_azure_logs` | **Admin only.** Extracts Azure application logs (requests, traces, exceptions) for one application or all, or a summary of which applications have sent logs and when last |
-
-## Diagnostics (OpenDataDSL administrators only)
-
-These tools are only available to OpenDataDSL administrators; other users can't see or call them. None of them returns a secret value.
-
-| Tool | What it does |
-|---|---|
-| `admin_server_info` | Shows what is running: the build (stage, build number, commit, date), the versions of key libraries, libraries packaged in more than one version, Java version, instance, uptime and memory |
-| `admin_config_check` | Shows which app settings are set (secrets only as set or missing), what the MCP sign-in resolves them to, and warnings for known mistakes |
-| `admin_recent_errors` | Lists recent tool failures with the tool, user, tenant, error and optionally the stack trace. Kept for 7 days, independent of Application Insights |
-| `admin_check_token` | Checks a credential without revealing it: its claims, expiry, signature, and whether the platform accepts it |
-| `admin_health_check` | Runs live checks of the databases, Entra, the REST API, the MCP endpoint, sign-in discovery, the Anthropic key and log delivery, and reports ok, warn or fail for each |
 
 ## Collaboration
 

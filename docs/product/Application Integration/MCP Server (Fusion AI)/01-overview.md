@@ -25,7 +25,7 @@ Once connected, the assistant can call a set of tools directly against your tena
 - **Discover and retrieve data** - find datasets, curves and timeseries by commodity, source or location, and pull actual values.
 - **Build Smart Curves and Smart Timeseries** - describe what you want in plain language and Fusion AI creates it for you.
 - **Inspect processes, scripts and workflows** - find configuration, check execution history, and read logs.
-- **Monitor the platform** - alerts, audit records, dataset deliveries, corrections, and (for admins) application logs.
+- **Monitor the platform** - alerts, audit records, dataset deliveries and corrections.
 - **Collaborate** - look up colleagues, send email, and save a response as a shared report.
 
 See [Available Tools](/docs/product/mcp/tools) for the full list, and [Sample Questions](/docs/product/mcp/sample-questions) for ideas to get started.
