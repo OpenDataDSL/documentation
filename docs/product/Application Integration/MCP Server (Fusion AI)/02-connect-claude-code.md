@@ -14,14 +14,14 @@ tags: [fusion-ai, mcp, claude, claude-code, integration]
 If you're building ODSL scripts, insights or extensions, install the **OpenDataDSL** plugin instead of adding the server by hand. It includes this server and adds skills that teach Claude the ODSL language and the house style. In a Claude Code session, run `/plugin marketplace add OpenDataDSL/odsl-claude-plugin` and then `/plugin install opendatadsl@opendatadsl`. The plugin's source is the GitHub repository [OpenDataDSL/odsl-claude-plugin](https://github.com/OpenDataDSL/odsl-claude-plugin). See [The OpenDataDSL plugin for Claude](/docs/product/mcp/claude-plugin). The manual set-up below is for when you want only the server.
 :::
 
-Claude Code talks to the hosted MCP endpoint directly using the Streamable HTTP transport. There is nothing extra to install, and no OAuth settings or headers are needed.
+Claude Code talks to the hosted MCP endpoint directly using the Streamable HTTP transport. There is nothing extra to install, and no OAuth client ID, secret or headers are needed: Claude Code registers itself and you sign in with your Microsoft/Entra ID account.
 
 ## Add the server for yourself
 
 Run this in a terminal:
 
 ```bash
-claude mcp add --transport http --scope user odsl-fusion-ai https://ai.api.opendatadsl.com/runtime/webhooks/mcp
+claude mcp add --transport http --scope user odsl-fusion-ai https://ai.api.opendatadsl.com/api/mcp
 ```
 
 `--scope user` makes Fusion AI available in every project on your machine. Leave it out to add the server only for the project in your current folder.
@@ -31,7 +31,7 @@ claude mcp add --transport http --scope user odsl-fusion-ai https://ai.api.opend
 To share the server with everyone working in a repository, add it with `--scope project`:
 
 ```bash
-claude mcp add --transport http --scope project odsl-fusion-ai https://ai.api.opendatadsl.com/runtime/webhooks/mcp
+claude mcp add --transport http --scope project odsl-fusion-ai https://ai.api.opendatadsl.com/api/mcp
 ```
 
 This writes a `.mcp.json` file at the root of the repository. You can also create the file yourself:
@@ -41,7 +41,7 @@ This writes a `.mcp.json` file at the root of the repository. You can also creat
   "mcpServers": {
     "odsl-fusion-ai": {
       "type": "http",
-      "url": "https://ai.api.opendatadsl.com/runtime/webhooks/mcp"
+      "url": "https://ai.api.opendatadsl.com/api/mcp"
     }
   }
 }
@@ -59,9 +59,9 @@ claude mcp list
 
 ## Sign in
 
-Ask something that needs your data, for example *"Who am I in OpenDataDSL?"*. The first time, Claude calls `login_start` and shows you a code and a link. Open the link, enter the code and sign in with your normal Microsoft/Entra ID account, then tell Claude you're done. See [Signing In](/docs/product/mcp/signing-in) for the full flow.
+In Claude Code, run `/mcp`, select **odsl-fusion-ai** and choose **Authenticate**. Your browser opens a Microsoft sign-in page: sign in with your normal Microsoft/Entra ID account and return to the terminal.
 
-Each Claude Code session signs in separately. If you start a new session, Claude asks you to sign in again the first time it needs your data.
+Claude Code keeps the sign-in and renews it in the background, so new sessions don't ask you to sign in again. If it can no longer be renewed, `/mcp` shows the server as needing authentication: choose **Authenticate** again. See [Signing In](/docs/product/mcp/signing-in) for how it works.
 
 ## Tool permissions
 
@@ -81,5 +81,5 @@ Tools that change things in your tenant, such as `save_script`, `run_process` or
 
 - **The server shows as failed in `/mcp`:** check the URL ends in `/mcp`, not `/mcp/sse`, and that `--transport http` was used. Remove the entry with `claude mcp remove odsl-fusion-ai` and add it again.
 - **The server doesn't appear in a repository:** project servers from `.mcp.json` need approving the first time you open the repository. Run `/mcp` to see and approve them.
-- **Tool calls fail with an authentication error after signing in:** the sign-in session can expire. Just ask Claude to sign you in again and it will call `login_start` again.
-- **Login code says it's expired:** device codes are only valid for 15 minutes. Just ask again and a fresh code and link will be issued.
+- **`/mcp` shows the server as needing authentication:** your sign-in could not be renewed. Choose **Authenticate** and sign in again.
+- **Claude asks you for a code and a link:** the server was added with the older address ending in `/runtime/webhooks/mcp`, which signs in from the chat. Remove it with `claude mcp remove odsl-fusion-ai` and add it again with the address ending in `/api/mcp`.

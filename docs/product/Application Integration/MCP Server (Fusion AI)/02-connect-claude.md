@@ -28,10 +28,12 @@ Custom connectors are available on Free, Pro, Max, Team and Enterprise plans (Fr
 2. Click **+**, then **Add custom connector**.
 3. Enter the details:
    - **Name:** `OpenDataDSL Fusion AI`
-   - **Remote MCP server URL:** `https://ai.api.opendatadsl.com/runtime/webhooks/mcp`
-4. Click **Continue**. Leave the authentication settings as Claude detects them: no OAuth client ID, secret or request headers are needed, because you sign in from the chat (see step 6).
-5. Click **Add**.
-6. Open a new chat, make sure the connector is switched on in the **+ > Connectors** menu next to the message box, and ask something that needs your data, for example *"Who am I in OpenDataDSL?"*. The first time, Claude calls `login_start` and gives you a code and a link. Open the link, enter the code and sign in with your normal Microsoft/Entra ID account. See [Signing In](/docs/product/mcp/signing-in) for the full flow.
+   - **Remote MCP server URL:** `https://ai.api.opendatadsl.com/api/mcp`
+4. Click **Continue**. Leave the authentication settings as Claude detects them (OAuth, with automatic registration). Don't enter an OAuth client ID, secret or request headers.
+5. Click **Add**, then **Connect**. A Microsoft sign-in window opens: sign in with your normal Microsoft/Entra ID account. Your organization's SSO, MFA and Conditional Access apply as usual.
+6. Open a new chat, make sure the connector is switched on in the **+ > Connectors** menu next to the message box, and ask something that needs your data, for example *"Who am I in OpenDataDSL?"*.
+
+Claude keeps the connection signed in and renews it in the background, so you don't sign in again in each chat. See [Signing In](/docs/product/mcp/signing-in) for how it works.
 
 ### Team and Enterprise plans
 
@@ -39,9 +41,9 @@ On Team and Enterprise plans only an Owner (or, on Enterprise, a member whose ro
 
 1. An Owner opens **Organization settings > Connectors** ([claude.ai/admin-settings/connectors](https://claude.ai/admin-settings/connectors)).
 2. Click **Add**, hover over **Custom** and select **Web**.
-3. Enter the name `OpenDataDSL Fusion AI` and the URL `https://ai.api.opendatadsl.com/runtime/webhooks/mcp`, click **Continue**, keep the detected authentication settings and click **Add**.
+3. Enter the name `OpenDataDSL Fusion AI` and the URL `https://ai.api.opendatadsl.com/api/mcp`, click **Continue**, keep the detected authentication settings and click **Add**.
 
-Each member then opens **Customize > Connectors**, finds **OpenDataDSL Fusion AI** in the list (it carries a **Custom** label), clicks **Connect**, and signs in from the chat as in step 6 above. Every member signs in as themselves, so each person only sees the data their own OpenDataDSL account can access.
+Each member then opens **Customize > Connectors**, finds **OpenDataDSL Fusion AI** in the list (it carries a **Custom** label), clicks **Connect**, and signs in with their Microsoft/Entra ID account as in step 5 above. Every member signs in as themselves, so each person only sees the data their own OpenDataDSL account can access.
 
 :::note Where the connection comes from
 A custom connector is brokered through your Claude account, so calls to the Fusion AI server come from Anthropic's cloud rather than from your own computer. That works with the hosted OpenDataDSL server as-is. If your organization restricts inbound traffic by IP address, use the config-file method below instead, which connects from your own machine.
@@ -74,7 +76,7 @@ If the file doesn't exist yet, create it. You can open the folder directly from 
         "npx",
         "-y",
         "mcp-remote",
-        "https://ai.api.opendatadsl.com/runtime/webhooks/mcp"
+        "https://ai.api.opendatadsl.com/api/mcp"
       ]
     }
   }
@@ -91,7 +93,7 @@ If the file doesn't exist yet, create it. You can open the folder directly from 
       "args": [
         "-y",
         "mcp-remote",
-        "https://ai.api.opendatadsl.com/runtime/webhooks/mcp"
+        "https://ai.api.opendatadsl.com/api/mcp"
       ]
     }
   }
@@ -112,12 +114,14 @@ Open a new chat and check the tools/connectors icon (usually a hammer or plug ic
 
 ### 5. Sign in
 
-Ask Claude something that needs your data, e.g. *"What ICE data do we have for Natural Gas?"*. The first time, Claude will call `login_start` and give you a code and a link - see [Signing In](/docs/product/mcp/signing-in) for the full flow.
+The first time Claude Desktop starts the bridge, `mcp-remote` opens a Microsoft sign-in page in your browser. Sign in with your normal Microsoft/Entra ID account. The bridge keeps the sign-in on your computer and renews it, so you only sign in again if it can no longer be renewed.
 
 ## Troubleshooting
 
-- **Custom connector added but no tools appear** - check the connector is switched on for the chat in the **+ > Connectors** menu, and that the URL ends in `/runtime/webhooks/mcp`.
+- **Custom connector added but no tools appear** - check the connector is switched on for the chat in the **+ > Connectors** menu, and that the URL ends in `/api/mcp`.
+- **Claude asks you to reconnect** - your sign-in could not be renewed (for example after a password change or a long time unused). Click **Connect** on the connector and sign in again.
+- **Claude asks you for a code and a link** - the connector still uses the older address ending in `/runtime/webhooks/mcp`, which signs in from the chat. Remove the connector and add it again with the address ending in `/api/mcp`.
 - **"Add custom connector" is missing (Team/Enterprise)** - only Owners can add custom connectors for an organization; ask an Owner to add it, then connect to it from **Customize > Connectors**.
 - **Server doesn't appear in the tools list** - double check the JSON is valid (no trailing commas, matching braces) and that you fully restarted the app.
 - **`npx` / `command not found` errors** - confirm Node.js is installed and `npx` works from a regular terminal (`npx --version`).
-- **Tool calls fail with an authentication error even after signing in** - the sign-in session can expire; just ask Claude to sign you in again and it will call `login_start` again.
+- **The local bridge doesn't open a sign-in page** - delete `mcp-remote`'s saved sign-in (the `~/.mcp-auth` folder) and restart Claude Desktop.
