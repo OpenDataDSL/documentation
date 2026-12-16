@@ -26,10 +26,10 @@ From **Settings → Connectors**, choose **Create** (or **Add custom connector**
 |---|---|
 | Name | OpenDataDSL Fusion AI |
 | Description | Fusion AI tools for the OpenDataDSL platform |
-| MCP Server URL | `https://ai.api.opendatadsl.com/runtime/webhooks/mcp` |
-| Authentication | **No authentication** |
+| MCP Server URL | `https://ai.api.opendatadsl.com/api/mcp` |
+| Authentication | **OAuth** |
 
-Choose **No authentication** here because the server handles sign-in itself, through the `login_start` / `login_complete` tools described in [Signing In](/docs/product/mcp/signing-in), rather than through an OAuth handshake at connector setup time.
+Choose **OAuth** and leave the client ID and secret empty: ChatGPT finds the sign-in settings and registers itself with the server. When you create the connector, a Microsoft sign-in page opens. Sign in with your normal Microsoft/Entra ID account; ChatGPT then keeps you signed in. See [Signing In](/docs/product/mcp/signing-in).
 
 You may see a warning that this is a third-party/unverified connector - this is expected for an internal company tool; confirm you trust it to continue.
 
@@ -37,12 +37,13 @@ You may see a warning that this is a third-party/unverified connector - this is 
 
 Start a new chat, open the **tools / connectors picker** (usually the `+` button next to the message box), and turn on **OpenDataDSL Fusion AI**. Depending on your ChatGPT version, custom connector tools may only be available in specific modes (e.g. with "Developer Mode" or an agent/deep-research mode enabled) - if you don't see the tools appear, check that the connector is switched on for that chat.
 
-### 4. Sign in
+### 4. Ask a question
 
-Ask a question that needs your data, e.g. *"What ICE data do we have for Natural Gas?"*. ChatGPT will call `login_start` and return a code and link for you to complete sign-in with your Microsoft/Entra account - see [Signing In](/docs/product/mcp/signing-in).
+Ask a question that needs your data, e.g. *"What ICE data do we have for Natural Gas?"*. ChatGPT calls Fusion AI as you, with the access your own OpenDataDSL account has.
 
 ## Troubleshooting
 
 - **Can't find "custom connectors"** - it's usually nested under an "Advanced" or "Developer mode" toggle in Connector settings; this varies by ChatGPT plan.
 - **Connector added but no tools show up in chat** - check the tools/connectors picker for the current chat; connectors are usually enabled per-chat, not globally.
-- **Login code says it's expired** - device codes are only valid for 15 minutes; just ask again and a fresh code/link will be issued.
+- **"Approval required" on the Microsoft sign-in page** - your organisation requires an administrator to approve the OpenDataDSL app first. Ask your IT team to approve it; once they have, sign in again.
+- **Connector was set up with the older address ending `/runtime/webhooks/mcp`** - that address and its sign-in codes are being retired. Delete the connector and create it again with the address above and **OAuth**.

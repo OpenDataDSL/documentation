@@ -27,6 +27,19 @@ The first time you open **Integrations**, a short tour shows you round the home 
 
 ---
 
+## The quick way: Set up an integration
+
+The banner at the top of the Integrations home page asks four questions. Select **Set up an integration** (or any of the questions) to answer them one at a time:
+
+1. **Where should it go?** Choose one of your systems, or a plug-in to install and name as a new system, then set its secrets. **Build your own** and **Ask Fusion AI** open the custom system dialogs.
+2. **What should it send?** Choose a group of curves and timeseries. It is attached to the system when you go on. Groups that already send to another system are not offered.
+3. **When should it go?** Every business day, every day, as soon as it changes, or only when you press send; for the first two, the time and time zone. Then which day's data: the run date, the day before or two days before (the ondate offset, in business days for business days). A sentence reads your choices back.
+4. **Test and go.** Pick an ondate and select **Send a test now**. The group runs once and the screen follows it: read, checked, sent and confirmed, from the day's report. When it worked, select **Start the schedule** (or **Send items as they change**). Until then nothing is scheduled: the test runs the group's process with no schedule.
+
+If the test needs a look, the screen says why (items with no data, items that failed, often for a missing code or secret, or items held back by the validation gate) and opens the report, the group's Items tab or the secrets for you. The steps below do the same by hand, with every setting.
+
+---
+
 ## 1. Install the plug-in and add the system
 
 Open **Operations**, then **Integrations**. The screen opens on its home page: what the extension does, your systems, the plug-ins you can install and the ways to build your own. With no systems yet, it starts with how an integration is set up.
