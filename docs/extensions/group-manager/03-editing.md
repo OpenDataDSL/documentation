@@ -50,7 +50,7 @@ A curve build group has its cut-off, calendar and what to do when a curve is lat
 | Curve build | Calendar, cut-off (cron), timezone, offset, latest curve or substitute script and expression |
 | Quality checks | Members are curves or datasets, the script and the list of checks (name and expression) |
 | Curve approval | Approvers (emails, with suggestions from the tenant's users) and the version name on approval |
-| Curve export | Enabled, schedule (cron), calendar, offset, curve version, script and expression |
+| Curve export | Enabled (**Export on the schedule**: saving with it unticked disables the group's `CURVEEXPORT_` process), schedule (cron), calendar, offset, curve version, script and expression |
 
 ![A quality group with its checks](/img/extensions/group-manager/quality-settings.png)
 

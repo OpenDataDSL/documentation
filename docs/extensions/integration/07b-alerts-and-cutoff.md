@@ -55,7 +55,8 @@ The cutoff is the time by which everything in a daily report should be sent, suc
 2. Set the **Cutoff time**, the days it applies (**On**) and the **Time zone**.
 3. Check the **Ondate offset** and **Calendar**. They give the date the check looks at, and start as the groups' own settings. With `-1` and `BUSINESS`, the 09:30 check on Tuesday looks at Monday's report.
 4. Leave **Raise an alert when something is not sent by the cutoff** ticked to be alerted, and choose its **Priority** and who it is **With**.
-5. Select **Save the cutoff**.
+5. To have the check try to fix what it finds, tick **Then run Fix all for what failed or was not sent** (see below).
+6. Select **Save the cutoff**.
 
 ![The Cutoff part of the Report tab: checked at 09:30 UK time on weekdays, for the previous business day, raising a high priority alert](/img/extensions/integration/report-cutoff.png)
 
@@ -74,6 +75,17 @@ The result is shown at the top of the day's report and in its [scheduled email](
 ![The report email with the cutoff result: two problems found at the 09:30 check](/img/extensions/integration/cutoff-email.png)
 
 With problems, the check raises one alert for the report and the date, with every problem in its message. The alert's key is `integration/INTEGRATION_<KEY>/<ondate>/cutoff`, its subject the report and the ondate, and its issue `cutoff`, or `validation` when items were held back by the validation gate (unless the alert was already open with an issue).
+
+### Fix all at the cutoff
+
+With **Then run Fix all for what failed or was not sent** ticked, a check that finds problems then runs each group of the report again for the ondate, for only its items that failed or have not been sent, as [Fix all](/docs/extensions/integration/report#fix-all) does with **Only items that failed or have not been sent**:
+
+- an item the report shows as sent (complete, or waiting for confirmation) or skipped is not sent again;
+- a group that did not run at all for the ondate runs for all its items;
+- a dynamic group runs for only its items that failed;
+- groups marked **Manual only** on their **Settings** tab are left out.
+
+The check saves its result first and then starts the runs. The result, the alert and the check's run message say which groups it ran and for how many items. The runs merge into the day's report as they finish, and the follow-up checks below close the alert once everything has been sent.
 
 ### After the cutoff
 

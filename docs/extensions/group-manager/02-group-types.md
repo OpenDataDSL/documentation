@@ -53,7 +53,7 @@ Four kinds of group run the curve day. A curve is in one of them when its **curv
 | Curve approval | The people who approve the curves, and the version name given on approval | `approvalGroup` |
 | Curve export | Exports the curves on a schedule with a function in a script, usually to a downstream system | `exportGroups` (a curve can be in several) |
 
-A curve is in one build, one quality and one approval group at a time, so adding it to another moves it. Saving a build or export group also creates or updates its process, `CURVEBUILD_<name>` or `CURVEEXPORT_<name>`, which runs it on its schedule.
+A curve is in one build, one quality and one approval group at a time, so adding it to another moves it. Saving a build or export group also creates or updates its process, `CURVEBUILD_<name>` or `CURVEEXPORT_<name>`, which runs it on its schedule. Untick **Export on the schedule** on an export group and save to disable its process: the group is then only exported when you run it yourself. Tick it again and save to enable the process.
 
 :::note
 Curves and the process name a curve group by its name, so a curve group cannot be renamed. Use **Copy** to make one with another name, move the curves to it and delete the old one.
