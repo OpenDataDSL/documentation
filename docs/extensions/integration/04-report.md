@@ -86,7 +86,7 @@ When the report shown on the **Overview** tab has cells that are not complete, a
 
 **Fix all** works out which groups have items in those cells: the groups of the items that were not sent, and for a cell that is short with nothing failed, the groups of the report whose items have the cell's values. It lists the cells and the groups, each group with a tick box (all ticked to start with): untick any you do not want to run. When you select **Run**, it runs each ticked group again for the report's ondate, for only its items in those cells (as when you pick cells for **Run now** on the group's **Schedule and runs** tab). Each run merges into that day's report, so refresh the card after a minute to see the result. Items that fail again stay in the report with the reason.
 
-Groups that have no process yet (no schedule saved) are listed but not run. When the report has no matrix, **Fix all** sends the items that were not sent again by id.
+Groups that have no process yet (no schedule saved) are listed but not run, and so are groups marked **Manual only** on their **Settings** tab, for groups that must only be run by hand. They show a **Manual only** badge in the list of groups. When the report has no matrix, **Fix all** sends the items that were not sent again by id.
 
 ---
 
