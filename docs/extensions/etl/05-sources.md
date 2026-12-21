@@ -173,20 +173,20 @@ The platform names itself to the file's site as `OpenDataDSL/1.0`, unless the re
 Before November 2026 a column name kept its line breaks and dots, and a second column of the same name replaced the first. Open an older Excel loader and select **Extract** to see the new names, then check the mapping.
 :::
 
-### Example: Japanese timber prices from e-Stat
+### Example: a government statistics workbook in another language
 
-The Ministry of Agriculture, Forestry and Fisheries publishes monthly timber prices (木材価格統計) on [e-Stat](https://www.e-stat.go.jp) as an Excel workbook. The sheet **素材・木材チップ価格** (log and wood chip prices) has headings over several rows, yearly figures, then the months, then ratios, then a table of prefectures, with notes at the end. Each product has two columns: the price and the change on the previous month. `…` means no data and `nc` could not be calculated.
+Government statistics portals often publish monthly prices as an Excel workbook in their own language. A typical price sheet has headings over several rows, yearly figures, then the months, then ratios, then a table by region, with notes at the end. Each product has two columns: the price and the change on the previous month. Symbols such as `…` mean no data, and `nc` could not be calculated.
 
 To load the monthly prices of the national average:
 
-1. **Excel workbook**, the URL of the file, **Sheet** `素材・木材チップ価格` (or `2`), **Header row** the row with the product names, **First row of data** the first month and **Last row of data** the last month.
-2. **Map**: **Event time** from column C, data type **date**, date format **Japanese**. Add a field for each price with an English name, such as `sugi_medium_log` for すぎ中丸太, data type **number**, and `…, nc` as **Empty values**. Leave out the change columns (the ones numbered `2`).
-3. Or ask [Fusion AI](/docs/extensions/etl/fusion-ai#sources-in-another-language): it proposes the English names and translates values such as prefectures with a value map.
+1. **Excel workbook**, the URL of the file, **Sheet** the price sheet's name (or its number, such as `2`), **Header row** the row with the product names, **First row of data** the first month and **Last row of data** the last month.
+2. **Map**: **Event time** from the date column, data type **date**, with the date format the sheet uses (**Japanese** for Japanese era dates). Add a field for each price with an English name, such as `cedar_log`, data type **number**, and `…, nc` as **Empty values**. Leave out the change columns (the ones numbered `2`).
+3. Or ask [Fusion AI](/docs/extensions/etl/fusion-ai#sources-in-another-language): it proposes the English names and translates values such as region names with a value map.
 
-For the prefecture table, load another sheet range with a field such as `prefecture` from column C and a value map from 北海道 to Hokkaido and so on, or use [a record for each value of a field](/docs/extensions/etl/building).
+For the table by region, load another sheet range with a field such as `region` from its name column and a value map from each region's name to its English name, or use [a record for each value of a field](/docs/extensions/etl/building).
 
 :::note
-e-Stat gives each month's file its own id in the URL (`sinfid`), so the URL of the latest file changes every month. Its API, which needs an application id, can find the latest file of a statistic.
+Some portals give each month's file its own id in the URL, so the URL of the latest file changes every month. Such a portal often has an API that can find the latest file of a statistic.
 :::
 
 ---

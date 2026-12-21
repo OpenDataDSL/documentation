@@ -30,35 +30,35 @@ An upload loader is never deployed or scheduled. The workbook drives everything:
 
 An upload loader reads one of two layouts:
 
-- **Three sheets**: dataset information, a row for each master data record, and the values with a column for each record and a row for each date. The MAFF example below.
+- **Three sheets**: dataset information, a row for each master data record, and the values with a column for each record and a row for each date. See the example below.
 - **One sheet, a row for each value**: each row has the master data record's properties, the date and the value in its columns. See [One sheet with a row for each value](#one-sheet-with-a-row-for-each-value).
 
-The three-sheet example is a workbook of Japanese timber prices from the Ministry of Agriculture, Forestry and Fisheries (MAFF):
+The three-sheet example is a workbook of monthly fuel prices published by a statistics agency, in euros per 1000 litres:
 
-**Dataset Info**: a name in column A and its value in column B. Every one is put on every record. Anything in other columns, such as notes, is ignored.
+**Dataset**: a name in column A and its value in column B. Every one is put on every record. Anything in other columns, such as notes, is ignored.
 
 | A | B |
 |-|-|
-| SourceName | MAFF Japan |
-| SourceNameWTP | Ministry of Agriculture, Forestry and Fisheries Japan |
+| SourceName | Stats Agency |
+| SourceFullName | Example National Statistics Agency |
 | SourceID | 260 |
-| SourceLink | https://www.maff.go.jp/... |
+| SourceLink | https://www.example.org/statistics/fuel-prices |
 
-**Commodity Info**: a row for each master data record, with the property names as headings. One column holds the id that the values sheet uses.
+**Products**: a row for each master data record, with the property names as headings. One column holds the id that the values sheet uses.
 
-| CommodityVariantID | NameWTP | ConvertedCurrency | ConvertedFactor | ExternalID |
+| ProductID | Name | Currency | Factor | ExternalID |
 |-|-|-|-|-|
-| 8166 | Pine | JPY | 0.0011428571428571 | `<empty>` |
-| 8167 | Cedar | JPY | 0.0011428571428571 | `<empty>` |
-| 8174 | Plywood | JPY | 0.0833333333333333 | `<empty>` |
+| 101 | Diesel | EUR | 0.001 | `<empty>` |
+| 102 | Petrol | EUR | 0.001 | `<empty>` |
+| 109 | Ethanol | EUR | 0.001 | `<empty>` |
 
-**Raw Input Data**: a column for each master data record, with its id as the heading, and a row for each month. The year and month are in the first two columns. Row 2 describes each column and has no date, so it is left out.
+**Values**: a column for each master data record, with its id as the heading, and a row for each month. The year and month are in the first two columns. Row 2 describes each column and has no date, so it is left out.
 
-| Y | M | 8166 | 8167 | ... | 8174 |
+| Y | M | 101 | 102 | ... | 109 |
 |-|-|-|-|-|-|
-| | | Pine (JPN) | Cedar (JPN) | ... | Plywood (JPN) |
-| 2021 | 1 | 13300 | 11700 | ... | 1230 |
-| 2021 | 2 | 14100 | 11600 | ... | 1230 |
+| | | Diesel (per 1000 l) | Petrol (per 1000 l) | ... | Ethanol (per 1000 l) |
+| 2021 | 1 | 1284 | 1420 | ... | 871 |
+| 2021 | 2 | 1338 | 1480 | ... | 908 |
 
 The sheet names, the id column and the date columns can be anything: you set them once.
 
@@ -128,14 +128,14 @@ Each row's properties make its master data record: the **Master data _id** templ
 
 For OpenDataDSL users, the screen starts with **Where the events are kept**: private, common or public, as for [scheduled loaders](/docs/extensions/etl/building#where-the-events-are-kept-opendatadsl). With **Public**, each master data _id gets a `#` at the start.
 
-![What each upload makes: the master data _id MAFF_{CommodityVariantID}, the master data name, the event list PRICES, the event _id {CommodityVariantID}_{year}{month}, more master data properties (region and commodity from the type, and label from a template), and the calculated field real_price](/img/extensions/etl/upload-makes.png)
+![What each upload makes: the master data _id STATS_{ProductID}, the master data name, the event list PRICES, the event _id {ProductID}_{year}{month}, more master data properties (region, commodity and label, label from a template), and the calculated field real_price](/img/extensions/etl/upload-makes.png)
 
 | Setting | What it is |
 |-|-|
-| **Master data _id** | A template of the master data record's properties in braces, for example `MAFF_{CommodityVariantID}` gives `MAFF_8166`. **In capitals** makes it capitals; clear it to keep the case as typed, so `Maff.{SourceID}.{NameWTP}` gives `Maff.260.Pine`. Characters an id cannot have (anything but letters, digits, `.`, `_` and `-`) become `_`. |
-| **Master data name** | Optional: the name shown for each master data record, for example `{NameWTP}`. |
-| **Event list** | The list on each master data record the events go to, for example `PRICES`, so `MAFF_8166:PRICES`. |
-| **Event _id** | A template of the properties and the date, `ID_{eventtime}` to start with (`ID_20210101000000`): `{eventtime}` (`20210101000000`), `{date}` (`20210101`), `{year}`, `{month}` and `{day}`. For example `{CommodityVariantID}_{year}{month}` gives `8166_202101`, so the event's full _id is `MAFF_8166:PRICES:8166_202101`. Loading a workbook again replaces the events with the same _id. |
+| **Master data _id** | A template of the master data record's properties in braces, for example `STATS_{ProductID}` gives `STATS_101`. **In capitals** makes it capitals; clear it to keep the case as typed, so `Stats.{SourceID}.{Name}` gives `Stats.260.Diesel`. Characters an id cannot have (anything but letters, digits, `.`, `_` and `-`) become `_`. |
+| **Master data name** | Optional: the name shown for each master data record, for example `{Name}`. |
+| **Event list** | The list on each master data record the events go to, for example `PRICES`, so `STATS_101:PRICES`. |
+| **Event _id** | A template of the properties and the date, `ID_{eventtime}` to start with (`ID_20210101000000`): `{eventtime}` (`20210101000000`), `{date}` (`20210101`), `{year}`, `{month}` and `{day}`. For example `{ProductID}_{year}{month}` gives `101_202101`, so the event's full _id is `STATS_101:PRICES:101_202101`. Loading a workbook again replaces the events with the same _id. |
 | **_dsid** | Optional dataset id of the events, for dataset monitoring. It can use the properties, for example `{SourceName}`. |
 | **Time zone** | The time zone of the dates. |
 
@@ -148,23 +148,23 @@ Every master data record gets the dataset information and its row's properties f
 - With a master data type chosen, **Add the properties of TYPE not in the workbook** adds a row for each property of the type that the workbook does not fill, dimensions included, with the type's data type. A dimension is text unless the type gives it a qualifier, such as `Dimension (number)`.
 - **Add a property** adds any other property, one that is not on the type (a dynamic property).
 
-Each property has a value (its value on every master data record shows in the preview of the upload): a fixed value such as `Japan`, or a template of the properties in braces such as `{NameWTP} ({SourceName})`. Choose its type: text, number or boolean. A value that comes out empty is left out. The last column shows the value on the first master data record.
+Each property has a value (its value on every master data record shows in the preview of the upload): a fixed value such as `National`, or a template of the properties in braces such as `{Name} ({SourceName})`. Choose its type: text, number or boolean. A value that comes out empty is left out. The last column shows the value on the first master data record.
 
 These properties can be used like the workbook's own: in the master data _id and name templates, the event _id, the `_dsid`, the series set's currency and units, and the calculated fields. A property with the same name as one in the workbook replaces the workbook's value.
 
 ### Calculated fields
 
-A calculated field is worked out for each event from the value field and the record's properties, with `+`, `-`, `*`, `/` and brackets. In the example, the values go to `input_price` and each record has a `ConvertedFactor`:
+A calculated field is worked out for each event from the value field and the record's properties, with `+`, `-`, `*`, `/` and brackets. In the example, the values go to `input_price` and each record has a `Factor`, which turns the price per 1000 litres into a price per litre:
 
 | Field | Expression |
 |-|-|
-| `real_price` | `input_price * ConvertedFactor` |
+| `real_price` | `input_price * Factor` |
 
-So Pine's first event has `input_price` 13300 and `real_price` 15.2. A calculated field can use the ones above it. When a property it uses has no value, it is left out of that event. Names with spaces are written in braces, such as `{Converted Factor}`.
+So Diesel's first event has `input_price` 1284 and `real_price` 1.284. A calculated field can use the ones above it. When a property it uses has no value, it is left out of that event. Names with spaces are written in braces, such as `{Conversion Factor}`.
 
 ### The series set
 
-With a [set of series](/docs/extensions/etl/curves-and-series#sets-of-series) chosen, its series are made on every master data record. The set shows right under the **Data series set** list, at the top of the screen: its series, then the **Value field** its event timeseries read, the **Source currency** and **Source units**, and the **Calendar**. The currency and units can be a property of the master data record in braces, so `{ConvertedCurrency}` gives each one its own currency. Once a workbook is dropped, the table shows the series made on the first master data record.
+With a [set of series](/docs/extensions/etl/curves-and-series#sets-of-series) chosen, its series are made on every master data record. The set shows right under the **Data series set** list, at the top of the screen: its series, then the **Value field** its event timeseries read, the **Source currency** and **Source units**, and the **Calendar**. The currency and units can be a property of the master data record in braces, so `{Currency}` gives each one its own currency. Once a workbook is dropped, the table shows the series made on the first master data record.
 
 To change the series for this upload loader only, select **Edit the series for this upload**. The set's series become a table you can change, and you can add and remove series:
 
@@ -198,7 +198,7 @@ At the top of the screen, choose what each upload makes:
 | **Event type** | The type of the events. **New** makes an event type from the value field and the calculated fields. |
 | **Data series set** | The set of series made on every master data record, or none. Its series show below it. **New** makes a new set; [The series set](#the-series-set) explains how to change one for this upload. |
 
-![A new event type TimberPrice made from the fields input_price and real_price](/img/extensions/etl/upload-event-type.png)
+![A new event type FuelPrice made from the fields input_price and real_price](/img/extensions/etl/upload-event-type.png)
 
 Then drop the workbook on the page. Nothing is saved yet: the preview shows what the workbook makes.
 

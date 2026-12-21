@@ -47,6 +47,10 @@ Each function of the script has a **Run** link above it in the editor, and the a
 
 When you run a function, the Script Manager asks for its arguments. Each argument is an ODSL expression: a number, text in quotes, a list, or data such as `${curve:"NGE.POWER.DE:BASE:2026-10-23"}`.
 
+:::tip Passing data
+To pass a curve or timeseries, write it as `${data:"ID"}`, for example `${data:"TGE.EL.PL.FIXING1.DA:H_PRICE:2026-12-16"}`. A data id typed on its own is not an ODSL expression: the Script Manager changes it to `${data:"ID"}` for you and asks you to check it and press **Run** again. A data id in quotes is just text, so the function gets the text and not the data; the Script Manager points this out once.
+:::
+
 ![Running sparkSpread with the three curves for 23 October](/img/extensions/script-manager/run-function.png)
 
 Only that call runs, with the script's other functions and its imports available. The rest of the script does not run, so variables the script sets outside the function are not set. The arguments are remembered for the next time.

@@ -32,7 +32,7 @@ tags: [extension, data loaders, etl, reference, troubleshooting]
 | The list of a loader's documents | object, custom collection `etl_loader_docs` | the code |
 | Sets of series | object, custom collection `etl_series_sets` | the set code, e.g. `SOURCE_CONVERSIONS` |
 | A spreadsheet upload's layout and its last 20 uploads | object, custom collection `etl_loaders` (in the loader: `upload`, `uploads`) | the code |
-| Master data records made by a spreadsheet upload | object, private | the master data _id template, e.g. `MAFF_8166` |
+| Master data records made by a spreadsheet upload | object, private | the master data _id template, e.g. `STATS_101` |
 | Events | event | `RECORD:LIST:EVENTID` |
 | Alerts | alert | key `etl/<code>`, category `etl` |
 
