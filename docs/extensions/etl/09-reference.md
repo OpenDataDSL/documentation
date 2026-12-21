@@ -33,6 +33,8 @@ tags: [extension, data loaders, etl, reference, troubleshooting]
 | Sets of series | object, custom collection `etl_series_sets` | the set code, e.g. `SOURCE_CONVERSIONS` |
 | A spreadsheet upload's layout and its last 20 uploads | object, custom collection `etl_loaders` (in the loader: `upload`, `uploads`) | the code |
 | Master data records made by a spreadsheet upload | object, private | the master data _id template, e.g. `STATS_101` |
+| Dataset templates | object, custom collection `etl_dataset_templates` (the shipped Manual price source is part of the extension) | the template code, e.g. `MANUAL_PRICE_SOURCE` |
+| Datasets and feeds made by a spreadsheet upload | dataset, private (`dataset/v1/info`, `dataset/v1/feed`) | the dataset id, e.g. `STATS.FUEL.NATIONAL`, and its feed `STATS.FUEL` |
 | Events | event | `RECORD:LIST:EVENTID` |
 | Alerts | alert | key `etl/<code>`, category `etl` |
 
@@ -101,8 +103,11 @@ A spreadsheet upload loader has `source.kind` `upload` and no workflow or proces
 | `fields` | More master data properties: `name`, `value` (a fixed value or a template of the properties) and `type` (`text`, `number` or `boolean`). |
 | `list`, `eventid`, `dsid`, `timezone` | The event list, the event _id template (default `ID_{eventtime}`; `{eventtime}`, `{date}`, `{year}`, `{month}`, `{day}`, `{record}`, properties), the `_dsid` template and the time zone. |
 | `set` | `code` of the set of series, `property`, `currency`, `units` (texts or properties in braces), `calendar`, and `items` when the set's series are changed for this upload loader only (as a set's items). |
+| `dataset` | `template` (the code of the dataset template, or empty) and `values` (this loader's values for the template's fields, by name). With a template, the events' `_dsid` is the dataset id and `dsid` is not used. |
 
-The loader's `calcs` (`name`, `expr`) are its calculated fields, and `uploads` lists its last 20 uploads: `at`, `by`, `file`, `records`, `created`, `events`, `series`, `first`, `last`, `status` and `problems`.
+A dataset template (`etl_dataset_templates`) has `code`, `name`, `description`, `dsid` and `datasetName` (templates), `monitor`, `fields` (`name`, `type` `text`, `number`, `integer`, `boolean`, `choice`, `urls` or `date`, `value`, `choices`, `required`, `update` `create` or `always`), `feed` (`calendar`, `time`, `late`, `timezone`) and `recordFields` (`name`, `value`).
+
+The loader's `calcs` (`name`, `expr`) are its calculated fields, and `uploads` lists its last 20 uploads: `at`, `by`, `file`, `records`, `created`, `events`, `series`, `first`, `last`, `status`, `problems`, and with a dataset template `dataset` and `datasets` (`id`, `status` `created`, `updated`, `unchanged` or `skipped`, `feedId`, `feedStatus`).
 
 ---
 

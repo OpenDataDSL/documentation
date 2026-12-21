@@ -188,6 +188,31 @@ Choosing another set also drops the changes. **New** next to the set makes a new
 
 ---
 
+## The dataset template
+
+A dataset template makes each upload create or keep up to date a [dataset](/docs/extensions/dataset-manager/overview) for the workbook, with its feed, and puts the dataset id on every event (`_dsid`) and on every master data record. Choose it under **Dataset template** at the top of the screen. Its fields show right below, where this loader gives its own values:
+
+![The shipped Manual price source template chosen: the dataset id {DSID} gives STATS.FUEL.NATIONAL, its name, the feed STATS.FUEL with the calendar MONTHLY, the record properties DatasetID and datasetName, and the fields manual, frequency and owner (required), sourceLinks, notes, lag, expectedNth and anchor](/img/extensions/etl/upload-dataset.png)
+
+| Part | What it does |
+|-|-|
+| **Dataset id** | A template of the records' properties, such as `{DSID}` from the dataset information sheet. It must have three parts separated by dots, `provider.feed.product`, and is put in capitals. Records that give the same id share one dataset, so one template can make a dataset for each product or one for the whole workbook. |
+| **Dataset name** | A template, such as `{DatasetName}`. |
+| **Dataset fields** | Fields of the dataset, each with a type (text, number, whole number, yes or no, one of a list, links or a date), a value (fixed, or a template such as `{SourceLink}`) and whether it is required. Each loader can give its own value; an empty one takes the template's. **Set** says when the upload sets the field on a dataset that is there already: **When new or empty** (the default, so changes made in the dataset later are kept) or **Every upload**. |
+| **Feed** | The calendar, the time the data is expected, when it is late, and its time zone, for the feed `provider.feed` (the first two parts of the dataset id). A new feed gets them; a feed that is there already only gets the ones it lacks. Leave them all empty to make no feed. |
+| **On every master data record** | Properties put on each record, such as `DatasetID` = `{dsid}`. `{dsid}` and `{datasetName}` are the record's dataset. |
+| **Monitor new datasets** | Unticked (the default), a new dataset is made inactive: it is not monitored until someone sets up its schedule in the [Dataset Manager](/docs/extensions/dataset-manager/overview). |
+
+A required field without a value, a value that is not of its type (such as `x` for a whole number) or a dataset id without three parts is a problem in the preview, and stops the upload.
+
+The extension ships one template, **Manual price source**, for price sources that people keep up to date by hand with no scheduled loader: the dataset id `{DSID}` and name `{DatasetName}` from the workbook, the fields `manual` (true), `frequency` (`D`, `W`, `2W`, `M`, `Q` or `Y`, default `M`), `owner` (required), `sourceLinks` (`{SourceLink}`), `notes`, `lag`, `expectedNth` and `anchor`, a monthly feed, and `DatasetID` and `datasetName` on every record. It cannot be changed: **Copy it to change it** opens a copy to save under your own code.
+
+**New** next to **Dataset template** makes a template of your own, and **Edit the template** changes one. Templates are kept for the whole company, so every upload loader that uses one makes its datasets the new way from its next upload.
+
+![The dataset template editor: code, name and description, the dataset id and name, monitor new datasets, the dataset fields with their types, values, choices, required and when they are set, the feed's calendar, times and time zone, and the properties put on every master data record](/img/extensions/etl/dataset-template.png)
+
+---
+
 ## Uploading a workbook
 
 At the top of the screen, choose what each upload makes:
@@ -197,22 +222,24 @@ At the top of the screen, choose what each upload makes:
 | **Master data type** | The type of every master data record. Leave it empty for `#Object` on new ones; existing ones keep their type. **New** makes a master data type from the workbook's properties. |
 | **Event type** | The type of the events. **New** makes an event type from the value field and the calculated fields. |
 | **Data series set** | The set of series made on every master data record, or none. Its series show below it. **New** makes a new set; [The series set](#the-series-set) explains how to change one for this upload. |
+| **Dataset template** | The dataset each upload makes or keeps up to date, or none. See [The dataset template](#the-dataset-template). |
 
 ![A new event type FuelPrice made from the fields input_price and real_price](/img/extensions/etl/upload-event-type.png)
 
-Then drop the workbook on the page. Nothing is saved yet: the preview shows what the workbook makes.
+Then drop the workbook on the drop area. Nothing is saved yet: a line under the drop area says how many master data records and events it makes and whether there are problems. Check the settings below it (how the workbook is laid out, what each upload makes), then go to **Check and load** at the bottom of the screen:
 
-![The preview of an upload: 9 new master data records and 621 events from 2021-01-01 to 2026-09-01, the row with no date left out, the records with their properties, and the events of the first record with input_price and real_price](/img/extensions/etl/upload-preview.png)
+![Check and load: 9 new master data records and 621 events from 2021-01-01 to 2026-09-01, the new dataset STATS.FUEL.NATIONAL with its fields and the new feed STATS.FUEL, the row with no date left out, the records with their properties, and the events of the first record with input_price and real_price](/img/extensions/etl/upload-preview.png)
 
 - The number of master data records (and how many are new), events, the dates, and the set.
+- With a dataset template, the **Dataset**: its id and name, **new** or **there already**, the fields the upload sets (on a dataset there already, only the ones it sets; the rest is kept), and its feed.
 - What is left out: rows with no date, values that are not numbers, calculated fields with no value.
-- Warnings: columns of the values sheet that are not a master data record, and master data records with no column.
-- Problems, which stop the upload: a missing sheet or column, a master data _id or event _id made twice, an expression that cannot be worked out.
+- Warnings: columns of the values sheet that are not a master data record, master data records with no column, a `{marker}` in a template that is no property (such as `{OZ}` in the units, which comes out empty: type `OZ` without braces), and the properties that change on master data records there already.
+- Problems, which stop the upload: a missing sheet or column, a master data _id or event _id made twice, an expression that cannot be worked out, a required dataset field with no value.
 - The **Master Data Records**, marked **new** or **there already**, with some of the workbook's properties and a column (marked with a plus) for each of the more master data properties, so you can check their values. Click one to see its events, with their _id.
 
-Select **Load** to save it all. A progress bar shows the master data records and events saved; **Stop** ends the upload after the current request. A master data record that cannot be saved is listed, and the others still load.
+Select **Load** to save it all: the dataset and its feed first, then each master data record with its events and series. A progress bar shows the master data records and events saved; **Stop** ends the upload after the current request. If the dataset cannot be saved, nothing else is. A master data record that cannot be saved is listed, and the others still load.
 
-![The upload loaded 9 master data records (9 new), 621 events and 36 series](/img/extensions/etl/upload-done.png)
+![The upload made the dataset STATS.FUEL.NATIONAL with its feed STATS.FUEL, and loaded 9 master data records (9 new), 621 events and 36 series](/img/extensions/etl/upload-done.png)
 
 The **Uploads** list below shows each upload: when, who, the workbook, the master data records, events and series, and the dates it covered.
 
@@ -222,8 +249,9 @@ The **Uploads** list below shows each upload: when, who, the workbook, the maste
 
 | What | Where |
 |-|-|
-| Each master data record | Master data, private, with the dataset information, the row's properties and the more master data properties. Properties are updated each upload; its other data stays. |
-| Its events | `_id:LIST:EVENT_ID`, with the event type, the value field and the calculated fields. |
+| The dataset | With a dataset template: `dataset/v1/info`, private, with the template's fields; a new one is inactive unless the template monitors new datasets. Its feed `provider.feed` in `dataset/v1/feed`. |
+| Each master data record | Master data, private, with the dataset information, the row's properties, the more master data properties and the dataset template's record properties. On a record there already, only the properties whose values change are sent; its other data stays. |
+| Its events | `_id:LIST:EVENT_ID`, with the event type, the value field, the calculated fields and the dataset id `_dsid`. |
 | Its series | The set's series (or this upload's changed copy) on the master data record, made again (with the same ids) each upload. |
 | The upload | The loader's list of its last 20 uploads. |
 
@@ -236,4 +264,7 @@ The **Uploads** list below shows each upload: when, who, the workbook, the maste
 - A value in the values sheet that is not a number is left out, and listed.
 - Uploads do not appear in the [Data Loader Runs](/docs/public/insights/data-loader-runs) insight and do not raise alerts.
 - To change what earlier uploads made, change the settings and upload the workbook again: events with the same _id are replaced. Changing an _id template makes new master data records or events; the old ones stay.
+- Uploading the same workbook again changes nothing on the master data records. Values are compared as the master data type's property types, so `2` in the workbook and a stored `"2"` are the same.
+- Changing a property that the master data type declares, on a record there already, needs the policy action `editPrivateTypeProperties` (`editPublicTypeProperties` for a public type). The preview lists those properties before you load; an administrator can add the action to one of your security policies.
+- Before 21 December 2026, uploads saved the `_dsid` template in a field called `dsid`, which the platform does not read as the dataset id. Upload those workbooks again to give their events `_dsid`.
 - Each save of an upload loader is a version. **Versions** at the top of the screen lists, compares and restores them, and **Delete** can remove just the latest version; see [Versions](/docs/extensions/etl/running#versions) and [Deleting](/docs/extensions/etl/running#deleting).
