@@ -57,6 +57,34 @@ They come from the scheduler's own entries, so they show what will really be fir
 
 ---
 
+## Swimlanes
+
+Select **Swimlanes** at the start of the filters to see the runs as three lanes on one time line, with now in the middle:
+
+| Lane | What it shows |
+|-|-|
+| **Coming up** | The scheduled runs due in the next minutes, at the time they are due, and the runs that have been triggered and are waiting to be picked up (amber when they have waited more than 30 minutes) |
+| **Running** | Every run going now, as a bar from when it started to now |
+| **Finished** | The runs that ended in the last minutes, as a bar from start to end, green for success, amber for a warning and red for a failure |
+
+Choose how far ahead **Coming up** looks and how long a run stays in **Finished**: 10, 15, 20, 30, 45 or 60 minutes (30 by default). **Failures from** sets how far back a failure that has not been dismissed is kept: from the last hour to the last 7 days (the last 24 hours by default). The page remembers your choices, and whether you last used the list or the swimlanes (see [Your choices are remembered](#your-choices-are-remembered)). The type, trigger and name filters and **Hide service tasks** apply here too.
+
+The lanes move with the clock: a run moves from Coming up to Running when it starts and to Finished when it ends, and drops off the Finished lane when its time has passed.
+
+A scheduled run can take a few minutes to be picked up after its time. Until it is, it stays at the Now line in **Coming up**, marked **due** with the time it was scheduled for, and is then replaced by the run itself. If no run has started 10 minutes after its time, it is no longer shown. While something is due, running or waiting, the lanes are read again every 10 seconds (otherwise every 30 seconds), as well as whenever a run changes.
+
+### Failed runs stay until they are dismissed
+
+A run that failed stays in the **Finished** lane after its time has passed, so a failure is not missed. Failures that ended before the window, within the hours chosen in **Failures from**, are listed at the bottom of the lane (for example **Failed in the last 24 hours, not dismissed**). Older failures are not shown there, dismissed or not.
+
+When you have dealt with a failure, dismiss it: select the **x** on the run, or open the run and select **Dismiss**. It then leaves the lane like any other run. The run shows who dismissed it and when, and **Undo** puts it back. Dismissing changes nothing else about the run: it is still a failed run in the list, its logs are kept, and automations are not run again.
+
+### The details of a run in the swimlanes
+
+Select a run in any lane to open it in a panel at the side, with the same details as in the list (see below): it keeps updating while the run goes. Select a scheduled run to see its schedule and its next runs. Close the panel with the **x** or Esc.
+
+---
+
 ## The details of a run
 
 Select a run to see everything about it under its row. Select it again to close it.
@@ -138,3 +166,7 @@ The timeline controls and the KPIs at the top only apply to the other tabs, so t
 
 - [The timeline](/docs/extensions/operations-monitor/timeline): what should have happened and what is about to, linked from loader to integration
 - [Reference](/docs/extensions/operations-monitor/reference): the calls the extension makes and the view properties
+
+## Your choices are remembered
+
+The Operations Monitor remembers how you last left it: the tab you were on, **List** or **Swimlanes**, the time windows, **Failures from**, the type, trigger and status filters, **Hide service tasks** and **Show what is coming up** on this tab, the filters and sort order on the **Processes** tab, and the time window, grouping, **Problems only** and shown activity types on the **Timeline**. They are saved with your user, so they are the same in any browser or on any computer you sign in on. The name filters are not kept.

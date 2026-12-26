@@ -32,7 +32,9 @@ tags: [extension, data loaders, etl, reference, troubleshooting]
 | The list of a loader's documents | object, custom collection `etl_loader_docs` | the code |
 | Sets of series | object, custom collection `etl_series_sets` | the set code, e.g. `SOURCE_CONVERSIONS` |
 | A spreadsheet upload's layout and its last 20 uploads | object, custom collection `etl_loaders` (in the loader: `upload`, `uploads`) | the code |
-| Master data records made by a spreadsheet upload | object, private | the master data _id template, e.g. `MAFF_8166` |
+| Master data records made by a spreadsheet upload | object, private | the master data _id template, e.g. `STATS_101` |
+| Dataset templates | object, custom collection `etl_dataset_templates` (the shipped Manual price source is part of the extension) | the template code, e.g. `MANUAL_PRICE_SOURCE` |
+| Datasets and feeds made by a spreadsheet upload | dataset, private (`dataset/v1/info`, `dataset/v1/feed`) | the dataset id, e.g. `STATS.FUEL.NATIONAL`, and its feed `STATS.FUEL` |
 | Events | event | `RECORD:LIST:EVENTID` |
 | Alerts | alert | key `etl/<code>`, category `etl` |
 
@@ -67,7 +69,8 @@ The process input is `loader` (and `ondate` for a run for a date). The broker se
 
 | Field | Notes |
 |-|-|
-| `source` | `kind` csv, json, xml, excel, html, odsl or action; `url`; action `action` (the id) and `inputs` (`[{name, value}]`, the values with their placeholders); csv `separator` (a regular expression for comma, semicolon, tab, pipe or spaces), `headerpos`, `datapos`; json and xml `path`; csv, json, xml, html and excel `headers` (not for FTP); `ftp` for a URL starting `ftp://` or `sftp://`: `user`, `password` and `key` (SFTP), the password and key by the name of one of the loader's secrets; excel `sheet` (a name, or a number from 1), `headerRow`, `firstRow`, `lastRow`, `stopAtBlank` (true: stop at the first empty row after the data starts); html `selector`, `headerRow`; `dates`, the date placeholders of the URL, the body or the inputs. |
+| `source` | `kind` csv, json, xml, excel, html, odsl or action; `url`; action `action` (the id) and `inputs` (`[{name, value}]`, the values with their placeholders); csv `separator` (a regular expression for comma, semicolon, tab, pipe or spaces), `headerpos`, `datapos`; json and xml `path`; csv, json, xml, html and excel `headers` (not for FTP); `ftp` for a URL starting `ftp://` or `sftp://`: `user`, `password` and `key` (SFTP), the password and key by the name of one of the loader's secrets; excel `sheet` (a name, or a number from 1), `headerRow`, `firstRow`, `lastRow`, `stopAtBlank` (true: stop at the first empty row after the data starts); html `selector`, `headerRow`; `dates`, the date placeholders of the URL, the body or the inputs; `pasted`, only while a CSV, JSON or XML loader has no URL: the pasted text (XML as the JSON the XML service would give), and then no `secrets`, `headers`, `body` or `oauth`. |
+| `source.oauth` | Only when the loader signs in with OAuth 2.0: `tokenUrl`, `scope` and `audience` (when set), `clientAuth` (`body` or `basic`), `clientId` and `clientSecret` (the names of two of the loader's secrets) and `tokenHeader`. |
 | `source.variables` | `names` and `sets` (a list of values for each set, as text). |
 | `source.secrets` | `name` and `secret` (the secret record). Never the value. |
 | `exclude` | The columns left out with **Columns to use**, when there are any. |
@@ -100,8 +103,11 @@ A spreadsheet upload loader has `source.kind` `upload` and no workflow or proces
 | `fields` | More master data properties: `name`, `value` (a fixed value or a template of the properties) and `type` (`text`, `number` or `boolean`). |
 | `list`, `eventid`, `dsid`, `timezone` | The event list, the event _id template (default `ID_{eventtime}`; `{eventtime}`, `{date}`, `{year}`, `{month}`, `{day}`, `{record}`, properties), the `_dsid` template and the time zone. |
 | `set` | `code` of the set of series, `property`, `currency`, `units` (texts or properties in braces), `calendar`, and `items` when the set's series are changed for this upload loader only (as a set's items). |
+| `dataset` | `template` (the code of the dataset template, or empty) and `values` (this loader's values for the template's fields, by name). With a template, the events' `_dsid` is the dataset id and `dsid` is not used. |
 
-The loader's `calcs` (`name`, `expr`) are its calculated fields, and `uploads` lists its last 20 uploads: `at`, `by`, `file`, `records`, `created`, `events`, `series`, `first`, `last`, `status` and `problems`.
+A dataset template (`etl_dataset_templates`) has `code`, `name`, `description`, `dsid` and `datasetName` (templates), `monitor`, `fields` (`name`, `type` `text`, `number`, `integer`, `boolean`, `choice`, `urls` or `date`, `value`, `choices`, `required`, `update` `create` or `always`), `feed` (`calendar`, `time`, `late`, `timezone`) and `recordFields` (`name`, `value`).
+
+The loader's `calcs` (`name`, `expr`) are its calculated fields, and `uploads` lists its last 20 uploads: `at`, `by`, `file`, `records`, `created`, `events`, `series`, `first`, `last`, `status`, `problems`, and with a dataset template `dataset` and `datasets` (`id`, `status` `created`, `updated`, `unchanged` or `skipped`, `feedId`, `feedStatus`).
 
 ---
 
@@ -131,6 +137,9 @@ Each stored report has `loader`, `name`, `target`, `last` (the latest run) and `
 | **the action ... failed** or **set no rows (output.rows)** | Your own action returned `failed` (its message follows) or did not set `output.rows`. Run it on its own in Script Manager with the values from the line under the inputs. |
 | **Could not read ... FileNotFoundException** | No file at that URL for that date: check the date placeholders and the **Date to load**. |
 | **The source has no rows** | Check the separator, header line, records path or sheet. |
+| **Could not sign in at ...** | The OAuth token request failed; the provider's reason follows. Check the token URL, the scope, the client id and secret values, and **Send the id and secret**. **has no value** means the secret's value is not set yet. |
+| **The pasted JSON is not valid** or **The pasted XML is not valid** | Paste the whole document, from its first `{`, `[` or `<` to its last. |
+| Runs load the same events every time | The loader has no URL, so it reads the pasted data: enter the URL on step 1 and deploy again. |
 | **This is not an .xlsx workbook** (spreadsheet upload) | Save the workbook as `.xlsx` in Excel (File, Save As, Excel Workbook) and drop that. |
 | **The workbook has no sheet ...** (spreadsheet upload) | A sheet was renamed: change the sheet names under **How the workbook is laid out**. |
 | **... is not a number field it can use** (calculated field) | Map that column as a number, check the spelling (names are case sensitive), or put a name with spaces in braces. |

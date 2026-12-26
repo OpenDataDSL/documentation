@@ -122,7 +122,6 @@ See [Build with Claude](/docs/extensions/building/claude) for building a whole e
 | `raise_alert` | Raises a new alert |
 | `find_audit_records` | Finds audit trail records of changes made in the system |
 | `find_colleague_requests` | Finds requests made by users/system accounts (API, portal, Excel add-in, VS Code) |
-| `admin_azure_logs` | **Admin only.** Extracts Azure application logs (requests, traces, exceptions) |
 
 ## Collaboration
 

@@ -38,7 +38,7 @@ When a choice is yours, such as which date is the event time or which columns id
 
 ## Sources in another language
 
-When the column names or the values are not in English, such as a Japanese government table, Fusion AI gives the fields short English names and puts the original headings in its notes. It translates values that name things, such as prefectures, regions, products and grades, with a value map (one line for each value it sees in the sample: add any others later), and leaves numbers and dates as they are. For Japanese dates it proposes the **Japanese** date format. It also tells you which rows are data, so you can set the first and last row of data on the source. See [the e-Stat example](/docs/extensions/etl/sources#example-japanese-timber-prices-from-e-stat).
+When the column names or the values are not in English, such as a government statistics table, Fusion AI gives the fields short English names and puts the original headings in its notes. It translates values that name things, such as regions, products and grades, with a value map (one line for each value it sees in the sample: add any others later), and leaves numbers and dates as they are. For Japanese dates it proposes the **Japanese** date format. It also tells you which rows are data, so you can set the first and last row of data on the source. See [the example](/docs/extensions/etl/sources#example-a-government-statistics-workbook-in-another-language).
 
 ---
 

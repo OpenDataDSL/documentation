@@ -10,7 +10,22 @@ tags: [fusion-ai, mcp, authentication, entra, login]
 
 Every tool call to the Fusion AI MCP server runs under **your own OpenDataDSL identity** - the same account, the same tenant, and the same permissions you have when you use the Portal or REST API directly. There is no shared or service account behind the assistant.
 
-## Why it works this way
+## Two ways to sign in
+
+- **Signing in when you connect (OAuth).** Claude, Claude Desktop, Claude Code and other MCP clients that support OAuth connect to `https://ai.api.opendatadsl.com/api/mcp`. When you add or connect the server, your client opens a normal Microsoft sign-in page. After that the client holds the sign-in and renews it in the background, so you don't sign in again in each chat or session.
+- **Signing in from the chat (device code).** Clients that connect to `https://ai.api.opendatadsl.com/runtime/webhooks/mcp` without OAuth sign in through the `login_start` and `login_complete` tools, described in the rest of this page.
+
+### How the OAuth sign-in works
+
+1. Your client calls the server without a sign-in. The server answers that a sign-in is needed and where to find its sign-in settings.
+2. The client registers itself with the server automatically. Nothing needs to be entered.
+3. Your browser opens the Microsoft sign-in page for OpenDataDSL. Your organization's SSO, MFA and Conditional Access apply exactly as they do for the Portal.
+4. The client receives an access token for the OpenDataDSL API and sends it with every request. Each tool call runs as you, with your own tenant and permissions.
+5. When the access token expires (after about an hour), the client renews it without asking you. You only sign in again if it can no longer be renewed, for example after a password change, a long time unused, or if your administrator revokes the sign-in.
+
+The token is never shown in the chat and the AI model never sees it.
+
+## Signing in from the chat
 
 An MCP tool call doesn't carry the kind of request headers a normal web request would, so the server can't automatically pick up a browser session or a cookie the way the Portal does. Instead, sign-in happens once per session through two tools built for exactly this:
 

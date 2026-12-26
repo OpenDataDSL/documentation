@@ -86,7 +86,7 @@ When a licence renews automatically and its term end has passed, the next term i
 
 | Button | What it does |
 |-|-|
-| **Record a renewal** | Asks for the new term end (the current one plus the renewal term) and a note, sets the status to **Active** and saves |
+| **Record a renewal** | Asks for the new term end (the current one plus the renewal term), the new annual fee when the price changes (for people who may see costs) and a note, sets the status to **Active** and saves. The old fee is kept in the [price history](/docs/extensions/licence-manager/costs#price-history) |
 | **Notice given** | Sets the status to **Notice given**: the licence ends on its term end and no longer renews |
 | **Mark as ended** | Sets the status to **Ended**: no more reminders, and it no longer covers any feed |
 

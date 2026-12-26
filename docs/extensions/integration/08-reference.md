@@ -105,7 +105,7 @@ tags: [extension, integration, reference, plug-in, secrets, troubleshooting]
 | `plugin` | The plug-in the system sends with, or `custom`. A run of another plug-in's or system's ODSL stops with `Group ... is set up for INTEGRATION.MOLECULE (odsl.molecule), not ...`. |
 | `system` | The system's name. |
 | `report` | The report key. |
-| `offset`, `calendar` | The ondate offset in business days, and its calendar. |
+| `offset`, `calendar` | The ondate offset in days, and the calendar it is counted in (usually `BUSINESS` or `DAILY`); set with the schedule on the **Schedule and runs** tab. A scheduled run sends the run date moved by `offset` days of `calendar`. |
 | `curves` | `exact` (the curve for the ondate) or `previous` (the curve for the ondate or the latest one before it). |
 | `timeseries` | The range timeseries are read over: `{range, n, text}`, with `range` one of `all` (the default), `ondate`, `days` (the `n` days up to the ondate), `from` (from `n` days before the ondate), `month` (the ondate's month moved by `n` months) or `custom` (`text`, an ODSL range with `{ondate}`). Read with `_range=`; the run log prints `Timeseries range: ...`. |
 | `settings` | The system's group settings. For the generic plug-ins, `format`, `transformer`, `contentType` and `columns` (the CSV columns, in order) are set on the group's [Transform](/docs/extensions/integration/transform) tab. |
@@ -113,6 +113,7 @@ tags: [extension, integration, reference, plug-in, secrets, troubleshooting]
 | `alerts` | Optional: `raise` (true to raise an alert when items fail or have no data), `severity` and `agent`. |
 | `optional` | Optional: the ids of the items that are not available every day. |
 | `transformation` | Optional: which of the system's transformations the group uses, with its parameter values: `{name, parameters}`. Left out, the first the system lists. The hooks read `ctx.transformation` and `intParam(ctx, "name", default)`. |
+| `manualOnly` | Optional: `true` leaves the group out of **Fix all** on the Overview tab (run it by hand from its Schedule and runs tab). Its schedule and update runs are not affected. |
 | `validation` | Optional: `required` sends only validated data (the [validation gate](/docs/extensions/integration/validation-gate)). Left out, the group sends all data. |
 | `corrections` | Optional: `mode` (`send` or `approve`; left out, corrections are off), `lookback` (days, default 62) and `resend` (`all`, or `first` for only the first ondate a value is in). See [Corrections](/docs/extensions/integration/corrections). |
 | `tenors` | Optional, curves and options: the [tenor rules](/docs/extensions/integration/tenors). `types` (each `type`, with `count` and `skip`), `include` and `exclude` (tenor codes), `ahead` (months), `from` and `to` (dates, `yyyy-MM-dd`) and `map` (the name of one of the system's `tenorMaps`). Left out, every contract is sent with its own tenor id. |

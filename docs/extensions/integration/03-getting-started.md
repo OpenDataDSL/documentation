@@ -27,6 +27,19 @@ The first time you open **Integrations**, a short tour shows you round the home 
 
 ---
 
+## The quick way: Set up an integration
+
+The banner at the top of the Integrations home page asks four questions. Select **Set up an integration** (or any of the questions) to answer them one at a time:
+
+1. **Where should it go?** Choose one of your systems, or a plug-in to install and name as a new system, then set its secrets. **Build your own** and **Ask Fusion AI** open the custom system dialogs.
+2. **What should it send?** Choose a group of curves and timeseries. It is attached to the system when you go on. Groups that already send to another system are not offered.
+3. **When should it go?** Every business day, every day, as soon as it changes, or only when you press send; for the first two, the time and time zone. Then which day's data: the run date, the day before or two days before (the ondate offset, in business days for business days). A sentence reads your choices back.
+4. **Test and go.** Pick an ondate and select **Send a test now**. The group runs once and the screen follows it: read, checked, sent and confirmed, from the day's report. When it worked, select **Start the schedule** (or **Send items as they change**). Until then nothing is scheduled: the test runs the group's process with no schedule.
+
+If the test needs a look, the screen says why (items with no data, items that failed, often for a missing code or secret, or items held back by the validation gate) and opens the report, the group's Items tab or the secrets for you. The steps below do the same by hand, with every setting.
+
+---
+
 ## 1. Install the plug-in and add the system
 
 Open **Operations**, then **Integrations**. The screen opens on its home page: what the extension does, your systems, the plug-ins you can install and the ways to build your own. With no systems yet, it starts with how an integration is set up.
@@ -87,7 +100,7 @@ Only groups of data (curves and timeseries) that do not send anywhere yet are of
 
 The group opens on its **Settings** tab, with the settings the system needs at the top, the system's secrets, and the settings every group has below.
 
-![The Settings tab of the group Gas and power curves, with the Molecule settings and the ondate offset of -1](/img/extensions/integration/group-settings.png)
+![The Settings tab of the group Gas and power curves, with the Molecule settings](/img/extensions/integration/group-settings.png)
 
 Northgate uses:
 
@@ -97,7 +110,6 @@ Northgate uses:
 | **Use the Molecule test environment** | not ticked | Tick it while trying the integration out. |
 | **Default mark level** | `vendor` | Used for curves that have no mark level of their own. |
 | **Timezone** | `Europe/Amsterdam` | The clock the quarter hours and sub-daily tenors are counted in. |
-| **Ondate offset (business days)** | `-1` | The run starts at 08:00 and sends the previous business day's curves. |
 | **Curves** | **The curve for the ondate** | A curve that has not been built for the date shows as missing. |
 
 Under **Secrets**, leave **Kept in** empty for the group to use the system's secrets. To use other ones for this group, such as a second Molecule account, type the name of another secret record, set its value with **Set the value**, and save the settings.
@@ -124,7 +136,12 @@ Here the GB power curve has no Molecule product yet, and its new code `M.GBB.F` 
 
 ## 6. Schedule it
 
-Open the **Schedule and runs** tab. Choose when the group runs under **Runs** and select **Save schedule** (or **Create the process** the first time).
+Open the **Schedule and runs** tab. Choose when the group runs under **Runs**, then which ondate each run sends:
+
+- **Ondate offset (days)**: usually `0` (the run date) or `-1` (the day before).
+- **Calendar for the offset**: usually `BUSINESS` (Monday to Friday) or `DAILY` (every day).
+
+The line under the fields says what a run sends, for example "the ondate 1 business day before the run date". Northgate runs at 08:00 with `-1` and `BUSINESS`, so the Monday run sends Friday's curves. Select **Save schedule** (or **Create the process** the first time).
 
 ![The Schedule and runs tab, running weekdays at 08:00 UK time and sending items when they are updated, with the last three runs](/img/extensions/integration/group-schedule.png)
 

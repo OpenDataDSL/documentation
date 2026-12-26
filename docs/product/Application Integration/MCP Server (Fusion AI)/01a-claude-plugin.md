@@ -91,7 +91,12 @@ Claude's menus change from time to time. If a step above does not match what you
 
 ## Signing in
 
-The first time Claude needs your data, it starts a sign-in and shows you a code and a link. Open the link, enter the code and sign in with your normal Microsoft/Entra account, then tell Claude you are done. Your organisation's single sign-on, multi-factor authentication and conditional access all apply.
+The plugin's Fusion AI connector signs you in with your normal Microsoft/Entra account the first time you connect it:
+
+- **In Claude:** open **Customize > Connectors**, find the plugin's Fusion AI connector and click **Connect**.
+- **In Claude Code:** run `/mcp`, select **odsl-fusion-ai** and choose **Authenticate**.
+
+A Microsoft sign-in page opens. Your organisation's single sign-on, multi-factor authentication and conditional access all apply. After that Claude keeps you signed in and renews the sign-in in the background, so you don't sign in again in each chat.
 
 From then on every request runs as **you**, with the same tenant, permissions and policies as in the portal. You never type a password, key or token into the chat. See [Signing In](/docs/product/mcp/signing-in) for how it works.
 
@@ -114,7 +119,7 @@ Use the server on its own for other MCP clients, or when your organisation does 
 
 > **You:** Which of our gas curves didn't build this morning?
 >
-> **Claude:** Let me sign you in to OpenDataDSL first. Open the link below and enter the code ... Thanks, you're signed in. Two curves have no build for today: `NGE.GAS.TTF:SMOOTH` and `NGE.GAS.NBP:SMOOTH`. Both depend on the ICE Endex settlement prices, which arrived 40 minutes late, after the build ran.
+> **Claude:** Two curves have no build for today: `NGE.GAS.TTF:SMOOTH` and `NGE.GAS.NBP:SMOOTH`. Both depend on the ICE Endex settlement prices, which arrived 40 minutes late, after the build ran.
 >
 > **You:** Write a script I can run to rebuild them, and tell me if it fails.
 >
@@ -138,9 +143,9 @@ See [Build with Claude](/docs/extensions/building/claude) for a full walk-throug
 | Problem | What to do |
 |-|-|
 | Claude does not seem to know OpenDataDSL | Check the plugin is added and switched on under **Customize > Plugins**, and mention OpenDataDSL or ODSL in your request. |
-| Claude cannot reach your data | Check the plugin's Fusion AI connector is switched on for the conversation, then ask Claude to sign you in. |
-| The sign-in code has expired | Codes are valid for 15 minutes. Ask again for a new code and link. |
-| "Unknown or expired session" | Your sign-in has expired. Ask Claude to sign you in again. |
+| Claude cannot reach your data | Check the plugin's Fusion AI connector is connected and switched on for the conversation. In Claude Code, run `/mcp` and choose **Authenticate** if it shows as needing authentication. |
+| Claude asks you to reconnect | Your sign-in could not be renewed (for example after a password change). Connect the connector again. |
+| Claude asks you for a code and a link | You have an older version of the plugin. Update it, or remove and add it again. |
 | The Fusion AI tools appear twice | Remove the server you configured by hand, and keep the plugin. |
 
 ---

@@ -71,7 +71,7 @@ The **Columns** table says what each column looks like: a number (and whether it
 
 A spreadsheet often has columns you do not want: a change on the previous month next to each price, notes, or columns for something else. **Columns to use** at the top of the Examine step lists them, with the column letter of each for an Excel sheet: select **Choose**, then untick the ones to leave out. Type in the box to show only the columns whose name contains a text, then **Leave out the ... shown** or **Use the ... shown**.
 
-For the MAFF timber prices, type ` 2` to show the change columns (the second column of each product is numbered 2) and leave them all out. Then tick column **C** again: it holds the dates, and its heading is merged with column B, so it is numbered 2 as well.
+For a statistics workbook with a price column and a change column for each product, both with the product's name as the heading, type ` 2` to show the change columns (the second column of each product is numbered 2) and leave them all out. If the date column's heading is merged with the column before it, it is numbered 2 as well: tick it again.
 
 ![Columns to use: the date column C used, and the change column E of the product left out, 2 of 3 columns used](/img/extensions/etl/columns-to-use.png)
 

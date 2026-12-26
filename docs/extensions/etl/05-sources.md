@@ -1,9 +1,9 @@
 ---
 title: Sources
-description: The settings of each kind of data loader source (CSV, JSON, XML, Excel, custom ODSL and your own action), and dates in URLs
+description: The settings of each kind of data loader source (CSV, JSON, XML, Excel, custom ODSL and your own action), dates in URLs, pasted data and signing in with OAuth 2.0
 slug: /extensions/etl/sources
 sidebar_position: 5
-tags: [extension, data loaders, etl, csv, json, xml, excel, odsl, url]
+tags: [extension, data loaders, etl, csv, json, xml, excel, odsl, url, oauth]
 ---
 
 # Sources
@@ -173,21 +173,67 @@ The platform names itself to the file's site as `OpenDataDSL/1.0`, unless the re
 Before November 2026 a column name kept its line breaks and dots, and a second column of the same name replaced the first. Open an older Excel loader and select **Extract** to see the new names, then check the mapping.
 :::
 
-### Example: Japanese timber prices from e-Stat
+### Example: a government statistics workbook in another language
 
-The Ministry of Agriculture, Forestry and Fisheries publishes monthly timber prices (木材価格統計) on [e-Stat](https://www.e-stat.go.jp) as an Excel workbook. The sheet **素材・木材チップ価格** (log and wood chip prices) has headings over several rows, yearly figures, then the months, then ratios, then a table of prefectures, with notes at the end. Each product has two columns: the price and the change on the previous month. `…` means no data and `nc` could not be calculated.
+Government statistics portals often publish monthly prices as an Excel workbook in their own language. A typical price sheet has headings over several rows, yearly figures, then the months, then ratios, then a table by region, with notes at the end. Each product has two columns: the price and the change on the previous month. Symbols such as `…` mean no data, and `nc` could not be calculated.
 
 To load the monthly prices of the national average:
 
-1. **Excel workbook**, the URL of the file, **Sheet** `素材・木材チップ価格` (or `2`), **Header row** the row with the product names, **First row of data** the first month and **Last row of data** the last month.
-2. **Map**: **Event time** from column C, data type **date**, date format **Japanese**. Add a field for each price with an English name, such as `sugi_medium_log` for すぎ中丸太, data type **number**, and `…, nc` as **Empty values**. Leave out the change columns (the ones numbered `2`).
-3. Or ask [Fusion AI](/docs/extensions/etl/fusion-ai#sources-in-another-language): it proposes the English names and translates values such as prefectures with a value map.
+1. **Excel workbook**, the URL of the file, **Sheet** the price sheet's name (or its number, such as `2`), **Header row** the row with the product names, **First row of data** the first month and **Last row of data** the last month.
+2. **Map**: **Event time** from the date column, data type **date**, with the date format the sheet uses (**Japanese** for Japanese era dates). Add a field for each price with an English name, such as `cedar_log`, data type **number**, and `…, nc` as **Empty values**. Leave out the change columns (the ones numbered `2`).
+3. Or ask [Fusion AI](/docs/extensions/etl/fusion-ai#sources-in-another-language): it proposes the English names and translates values such as region names with a value map.
 
-For the prefecture table, load another sheet range with a field such as `prefecture` from column C and a value map from 北海道 to Hokkaido and so on, or use [a record for each value of a field](/docs/extensions/etl/building).
+For the table by region, load another sheet range with a field such as `region` from its name column and a value map from each region's name to its English name, or use [a record for each value of a field](/docs/extensions/etl/building).
 
 :::note
-e-Stat gives each month's file its own id in the URL (`sinfid`), so the URL of the latest file changes every month. Its API, which needs an application id, can find the latest file of a statistic.
+Some portals give each month's file its own id in the URL, so the URL of the latest file changes every month. Such a portal often has an API that can find the latest file of a statistic.
 :::
+
+---
+
+## Pasting the data until the URL is ready
+
+For a CSV, JSON or XML source you can build, deploy and test the whole loader before you have the URL or the credentials. Leave the **URL** empty and paste an example of the data under **Or paste the data, until the URL is ready**, such as an example response from the API's documentation or one you saved from Postman. **Read it from a file** fills the box from a file on your computer.
+
+While the URL is empty:
+
+- **Extract a sample**, **Extract all**, the previews and the runs of the deployed loader all read the pasted data, so you can map the columns, choose the record, deploy the loader and run it to see the events saved.
+- The separator and header settings (CSV) or the records path (JSON and XML) apply to the pasted data as they will to the URL.
+- The dates, request headers, request body, secrets and OAuth sign-in are not used, so they can be filled in later. A secret with no value does not stop a run.
+- Every run reads the same pasted data. The **Deploy** step says so.
+
+Once you enter the URL, the URL is read instead and the pasted data is kept, unused, until you click **Clear**. Clear the URL to use the pasted data again. Deploy the loader again after entering the URL, so its runs read the URL.
+
+Things to know:
+
+- Paste up to 500,000 characters. A part of the data is enough to build the loader.
+- Pasted CSV is read as the platform reads a CSV file: only letters and digits are kept in the column names (`Trade Date` becomes `TradeDate`) and quotes are taken out of the values, so the column names stay the same when you switch to the URL. Empty lines are not rows.
+- Pasted XML is read as the platform reads an XML document: each element becomes an object with its attributes and its text as `content`, a repeated element becomes a list, and an `id` attribute becomes the record's id.
+- Pasted JSON must start with `{` or `[`. The screen tells you when the JSON or XML is not valid.
+- Paste data from the same API you will read later, in the same format: if the real responses differ (other field names, another wrapper), change the mapping after the first extract from the URL.
+
+---
+
+## Signing in with OAuth 2.0
+
+A CSV, JSON, XML or Excel source, or a table of a web page, can come from an API that signs in with OAuth 2.0 client credentials: an application (client) id and a client secret, exchanged for an access token. Microsoft Entra ID, Azure API Management, Auth0, Okta and most other identity providers work this way.
+
+Tick **Signing in with OAuth 2.0 (client credentials)** under the source settings. The loader gets two secrets, **Client id** and **Client secret**: set their values under **Secrets**.
+
+| Setting | Notes |
+|-|-|
+| **Token URL** | The identity provider's token endpoint, such as `https://login.microsoftonline.com/<tenant id>/oauth2/v2.0/token`. It can use secrets, such as `{Tenant id}`. |
+| **Scope** | What the token is for, such as `api://<application id of the API>/.default` for Entra ID. Leave it empty when the provider needs none. |
+| **Audience** | The API identifier, for providers that ask for one (such as Auth0). Usually empty. |
+| **Client id** and **Client secret** | Secrets of the loader that hold the application id and its secret. |
+| **Send the id and secret** | In the token request (`client_secret_post`, the usual), or in an `Authorization: Basic` header (`client_secret_basic`) when the provider asks for that. |
+| **Token header** | The header the token is sent in, as `Bearer` and the token. `Authorization` unless the API says otherwise. |
+
+Each run, and each **Extract**, asks the token URL for an access token first, then reads the URL with the token in the token header. The request headers can add others, such as an API subscription key from a secret (`Ocp-Apim-Subscription-Key&{API key}`), but must not set the token header too. The token is never shown, stored or logged.
+
+When the provider refuses, the run fails with its reason, such as **Could not sign in at https://login.microsoftonline.com/.../token: no access token for the client id ...: AADSTS7000215: Invalid client secret provided**.
+
+The OAuth settings can be left for later while the loader reads [pasted data](#pasting-the-data-until-the-url-is-ready): they are checked once the URL is entered. OAuth is not used for a file on an FTP or SFTP server.
 
 ---
 
