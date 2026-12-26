@@ -166,8 +166,15 @@ A component used by several extensions, such as the Fusion AI chat, is written a
 
 ---
 
+## Accessibility
+
+Pages should work with a keyboard, a screen reader and larger text, like the rest of the portal. See [Accessible pages](/docs/extensions/building/accessibility) for examples of buttons, lists, tabs, forms and dialogs that do.
+
+---
+
 ## Checking a page
 
+- Go through the page with the keyboard only: see the [accessibility checklist](/docs/extensions/building/accessibility#checklist).
 - Validate the script before saving it: VS Code reports Mustache errors, and Fusion AI checks pages with its `validate_script` tool.
 - Open the view in the portal and check the browser's developer console for errors.
 - Try it as a user with fewer permissions, to check what they see when a request is refused.

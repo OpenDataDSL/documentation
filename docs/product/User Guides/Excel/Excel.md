@@ -122,3 +122,7 @@ Master Data Records in OpenDataDSL are the top level structures that contain inf
 ### Excel Functions
 
 <InDepth href="/docs/user/excel/functions" />
+
+### Using the add-in with the keyboard
+
+<InDepth href="/docs/user/excel/accessibility" />

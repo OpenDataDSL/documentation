@@ -93,7 +93,7 @@ Profile menu > **Settings** changes how the portal looks and behaves for you.
 
 | Setting | What it does |
 |-|-|
-| **Color Scheme** | Default, light, coloured or dark |
+| **Color Scheme** | Default, Light, Colored or Dark, or one of 14 other light and dark schemes, such as Sepia, Mica, Dim and Midnight. See [Colors](/docs/user/portal/accessibility#colors). |
 | **Accent Color** | The colour of buttons, links and highlights |
 | **Sidebar Position** | Shows the menu on the left or the right of the screen |
 | **Sidebar Layout** | Keeps the menu panel open, or shows the rail only (the same as **Panel** at the bottom of the rail; see [The menu](/docs/user/portal/menu#keeping-the-panel-open-or-the-rail-only)) |

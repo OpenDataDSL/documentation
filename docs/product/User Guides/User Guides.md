@@ -21,6 +21,12 @@ The Excel Add-in allows you to read and write objects and data from within Micro
     * Curves
     * Events
 
+## [Accessibility](user/accessibility)
+The web portal and the Excel Add-in follow the accessibility standard WCAG 2.2:
+* Use them with the keyboard
+* Choose colors that are easy to read
+* Work with larger text or a contrast theme
+
 ## [VSCode extension for editing ODSL files](user/vscode)
 The VSCode extension allows you to work with the ODSL language with features such as:
 * Syntax highlighting to make code easier to read

@@ -113,3 +113,4 @@ Deleting an extension you created yourself, rather than one you installed from t
 - The feature policy and every data policy are in `e.resources.policy`
 - `e.description`, `e.icon` and `e.documentation` say what the extension is for and where to read more
 - The pages work for a user who only has the access your policies give
+- The pages pass the [accessibility checklist](/docs/extensions/building/accessibility#checklist)

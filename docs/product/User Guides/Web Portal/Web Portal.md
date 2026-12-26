@@ -98,6 +98,13 @@ Your profile menu, at the top right, has your account, your settings, the data e
 
 ---
 
+## Accessibility
+You can use the portal with the keyboard, choose a color scheme that you read well, and zoom in without losing content.
+
+<InDepth href="/docs/user/portal/accessibility" />
+
+---
+
 ## The built-in screens
 A few screens are part of the portal itself rather than extensions. Each has its own page:
 
