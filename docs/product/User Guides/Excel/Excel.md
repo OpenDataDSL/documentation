@@ -79,7 +79,7 @@ The toolbar contains commands to help you work with your data
 |![download](img/icon-download.png)|Contains commands to download ODSL objects, timeseries, curves, and events|
 |![upload](img/icon-upload.png)|Upload new or updated data|
 |![refresh](img/icon-refresh.png)|Refresh the data in your spreadsheet|
-|![settings](img/icon-settings.png)|Add-in settings|
+|![settings](img/icon-settings.png)|Add-in settings: theme, accent color, page and batch sizes, data environment. See [Add-in settings](/docs/user/excel/settings)|
 |![user](img/icon-user.png)|Current user profile picture. The drop-menu contains your accounts (switch, add, make primary, remove) and commands to sign out and to view copyright information. See [Signing in and accounts](/docs/user/excel/signing-in)|
 
 
@@ -122,6 +122,10 @@ Master Data Records in OpenDataDSL are the top level structures that contain inf
 ### Excel Functions
 
 <InDepth href="/docs/user/excel/functions" />
+
+### Settings and themes
+
+<InDepth href="/docs/user/excel/settings" />
 
 ### Using the add-in with the keyboard
 

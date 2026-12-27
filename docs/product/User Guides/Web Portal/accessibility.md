@@ -79,7 +79,7 @@ A list is a single stop for the **Tab** key. Use these keys inside it:
 
 ## Colors
 
-Open your profile menu > **Settings** > **Environment** > **Theme**.
+Open your profile menu > **Settings** > **Appearance**.
 
 | Setting | What to choose |
 |-|-|

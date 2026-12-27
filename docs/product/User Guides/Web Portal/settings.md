@@ -73,11 +73,36 @@ Some of these pages can only be changed by an administrator in your organisation
 
 ## Settings
 
-Profile menu > **Settings** changes how the portal looks and behaves for you.
+Profile menu > **Settings** changes how the portal looks and behaves for you. The settings are in three groups: **Appearance**, **Environment** and **Formatting**. Select a group to open it.
 
 ![The Settings page](/img/portal/settings.png)
 
+- **Changes are saved as you make them.** There is no Save button.
+- **Finding a setting:** type in **Search settings** at the top. It looks in the names, descriptions and options of all settings. Choose **Modified** beside it to see only the settings you have changed.
+- **Going back:** select **Settings**, or the back arrow, in the path at the top of the page.
+- **Undoing your changes:** select the reset button in the heading of a section, such as **General** or **Colors**. It puts that section back to the original settings, and is only available when you have changed something there.
+
+### Appearance
+
+![The Appearance settings](/img/portal/settings-appearance.png)
+
+**Colors**
+
+| Setting | What it does |
+|-|-|
+| **Color Scheme** | **Auto (system)** to follow your computer's light or dark mode, or Default, Light, Colored or Dark, or one of 14 other light and dark schemes, such as Sepia, Mica, Dim and Midnight. See [Colors](/docs/user/portal/accessibility#colors). |
+| **Accent Color** | The color of buttons, links and highlights |
+
+**Sidebar**
+
+| Setting | What it does |
+|-|-|
+| **Sidebar Position** | Shows the menu on the left or the right of the screen |
+| **Sidebar Panel** | **Fixed** keeps the menu panel open beside the page. **Flyout** shows the rail only, and opens the panel over the page when you select a group. This is the same as **Panel** at the bottom of the rail; see [The menu](/docs/user/portal/menu#keeping-the-panel-open-or-the-rail-only). |
+
 ### Environment
+
+![The Environment settings](/img/portal/settings-environment.png)
 
 **General**
 
@@ -88,15 +113,6 @@ Profile menu > **Settings** changes how the portal looks and behaves for you.
 | **Filter view behavior** | Whether list filters are **Dynamic** or **Standard** |
 | **Auto scaling** | Turns automatic scaling on or off |
 | **Disable Initial selection** | Which screens (for example **Primary Views**) do not select an item for you when they open |
-
-**Theme**
-
-| Setting | What it does |
-|-|-|
-| **Color Scheme** | Default, Light, Colored or Dark, or one of 14 other light and dark schemes, such as Sepia, Mica, Dim and Midnight. See [Colors](/docs/user/portal/accessibility#colors). |
-| **Accent Color** | The colour of buttons, links and highlights |
-| **Sidebar Position** | Shows the menu on the left or the right of the screen |
-| **Sidebar Layout** | Keeps the menu panel open, or shows the rail only (the same as **Panel** at the bottom of the rail; see [The menu](/docs/user/portal/menu#keeping-the-panel-open-or-the-rail-only)) |
 
 ### Formatting
 

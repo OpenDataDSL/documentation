@@ -59,6 +59,7 @@ Your account button at the top opens the account menu. **Up** and **Down** go th
 
 ## Reading and contrast
 
+- The pane has light and dark themes and can follow the Office theme you use in Excel; every theme is checked for text contrast. See [Add-in settings](/docs/user/excel/settings#theme).
 - With a Windows contrast theme, the pane uses the theme's colors.
 - The pane also works when it is narrow, or with wider text spacing: buttons and links move to the next line.
 

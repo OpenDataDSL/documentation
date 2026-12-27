@@ -32,7 +32,7 @@ Select **Panel** at the bottom of the rail to switch between the two layouts. Th
 
 ![The rail only, with the Data group opened over the page](/img/portal/menu-compact.png)
 
-You can also choose the layout, and put the menu on the right instead of the left, in [Settings](/docs/user/portal/settings#environment).
+You can also choose this in [Settings](/docs/user/portal/settings#appearance): **Sidebar Panel** is **Fixed** for the panel open, or **Flyout** for the rail only. **Sidebar Position** puts the menu on the right instead of the left.
 
 ---
 
